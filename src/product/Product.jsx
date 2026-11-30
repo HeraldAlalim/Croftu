@@ -88,7 +88,7 @@ const PRODUCT_DEMO_ITEMS = [
     comments: [],
   },
 ];
-const DEFAULT_PRODUCT_ITEMS = import.meta.env.DEV ? PRODUCT_DEMO_ITEMS : [];
+const DEFAULT_PRODUCT_ITEMS = PRODUCT_DEMO_ITEMS;
 
 export default function Product() {
   const navigate = useNavigate();
@@ -114,7 +114,7 @@ export default function Product() {
   const [communityListings, setCommunityListings] = useState(() => {
     try {
       const saved = localStorage.getItem('minimal_site_community_listings_product');
-      return import.meta.env.DEV && saved ? JSON.parse(saved).filter((i) => i.status !== 'declined' && i.status !== 'deleted') : [];
+      return saved ? JSON.parse(saved).filter((i) => i.status !== 'declined' && i.status !== 'deleted') : [];
     } catch {
       return [];
     }

@@ -95,7 +95,7 @@ const SERVICES_DEMO_ITEMS = [
     comments: [],
   },
 ];
-const DEFAULT_SERVICES_ITEMS = import.meta.env.DEV ? SERVICES_DEMO_ITEMS : [];
+const DEFAULT_SERVICES_ITEMS = SERVICES_DEMO_ITEMS;
 
 export default function Services() {
   const navigate = useNavigate();
@@ -121,7 +121,7 @@ export default function Services() {
   const [communityListings, setCommunityListings] = useState(() => {
     try {
       const saved = localStorage.getItem('minimal_site_community_listings_services');
-      return import.meta.env.DEV && saved ? JSON.parse(saved).filter((i) => i.status !== 'declined' && i.status !== 'deleted') : [];
+      return saved ? JSON.parse(saved).filter((i) => i.status !== 'declined' && i.status !== 'deleted') : [];
     } catch {
       return [];
     }

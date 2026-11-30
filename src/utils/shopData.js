@@ -392,7 +392,7 @@ const DEMO_SHOP_FIXTURES = {
   },
 };
 
-export const DEMO_SHOPS = import.meta.env.DEV ? DEMO_SHOP_FIXTURES : {};
+export const DEMO_SHOPS = DEMO_SHOP_FIXTURES;
 
 /**
  * Resolves a shop profile from either dynamic accounts (verified Owner accounts)

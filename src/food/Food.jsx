@@ -95,7 +95,7 @@ const FOOD_DEMO_ITEMS = [
     comments: [],
   },
 ];
-const DEFAULT_FOOD_ITEMS = import.meta.env.DEV ? FOOD_DEMO_ITEMS : [];
+const DEFAULT_FOOD_ITEMS = FOOD_DEMO_ITEMS;
 
 export default function Food() {
   const navigate = useNavigate();
@@ -121,7 +121,7 @@ export default function Food() {
   const [communityListings, setCommunityListings] = useState(() => {
     try {
       const saved = localStorage.getItem('minimal_site_community_listings_food');
-      return import.meta.env.DEV && saved ? JSON.parse(saved).filter((i) => i.status !== 'declined' && i.status !== 'deleted') : [];
+      return saved ? JSON.parse(saved).filter((i) => i.status !== 'declined' && i.status !== 'deleted') : [];
     } catch {
       return [];
     }
