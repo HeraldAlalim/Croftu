@@ -1,0 +1,227 @@
+name: tastyteasy
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.2
+    user: "65532:65532"
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run", "--token", "${TUNNEL_TOKEN:?run setup-secrets.sh first}"]
+    depends_on:
+      caddy:
+        condition: service_healthy
+    networks:
+      - frontend-net
+      - tunnel-egress
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready", "--metrics", "127.0.0.1:2000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 0.25
+    mem_limit: 192m
+    restart: unless-stopped
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  caddy:
+    build:
+      context: ../..
+      dockerfile: deployment/self-host/caddy.Dockerfile
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?run setup-secrets.sh first}
+    depends_on:
+      api:
+        condition: service_healthy
+      qr:
+        condition: service_healthy
+    networks:
+      - frontend-net
+      - backend-net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/__edge_healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 0.50
+    mem_limit: 192m
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    build:
+      context: ../..
+      dockerfile: api_service/Dockerfile
+    environment:
+      APP_ENV: production
+      COOKIE_SECURE: "true"
+      CORS_ORIGINS: https://${APP_DOMAIN:?run setup-secrets.sh first}
+      GENERAL_API_RATE_LIMIT: ${GENERAL_API_RATE_LIMIT:-60}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:?run setup-secrets.sh first}
+      PGUSER: ${POSTGRES_APP_USER:?run setup-secrets.sh first}
+      PGPASSWORD: ${POSTGRES_APP_PASSWORD:?run setup-secrets.sh first}
+      JWT_SECRET: ${JWT_SECRET:?run setup-secrets.sh first}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?run setup-secrets.sh first}@redis:6379/0
+      MODERATION_KEYWORDS: ${MODERATION_KEYWORDS:-scam,fraud,doxx,threat}
+      REQUEST_AUDIT_LOGGING: ${REQUEST_AUDIT_LOGGING:-false}
+      PUBLIC_APP_URL: https://${APP_DOMAIN:?run setup-secrets.sh first}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - backend-net
+      - db-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 1.00
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+
+  qr:
+    build:
+      context: ../..
+      dockerfile: deployment/self-host/qr.Dockerfile
+    environment:
+      APP_ENV: production
+      GENERAL_API_RATE_LIMIT: ${GENERAL_API_RATE_LIMIT:-60}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?run setup-secrets.sh first}@redis:6379/1
+      CORS_ORIGINS: https://${APP_DOMAIN:?run setup-secrets.sh first}
+      QR_SERVICE_URL: https://${APP_DOMAIN:?run setup-secrets.sh first}
+      PUBLIC_APP_URL: https://${APP_DOMAIN:?run setup-secrets.sh first}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - qr-data:/app/generated
+    networks:
+      - backend-net
+      - db-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 0.50
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *logging
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?run setup-secrets.sh first}
+      POSTGRES_USER: ${POSTGRES_USER:?run setup-secrets.sh first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup-secrets.sh first}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:?run setup-secrets.sh first}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?run setup-secrets.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../../database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+      - ../../database/migrations/002_session_registry.sql:/docker-entrypoint-initdb.d/002_session_registry.sql:ro
+      - ../../database/migrations/003_secure_moderator_provisioning.sql:/docker-entrypoint-initdb.d/003_secure_moderator_provisioning.sql:ro
+      - ../../database/migrations/004_community_moderation_and_access_logs.sql:/docker-entrypoint-initdb.d/004_community_moderation_and_access_logs.sql:ro
+      - ../../database/migrations/005_runtime_app_role.sql:/docker-entrypoint-initdb.d/005_runtime_app_role.sql:ro
+    networks:
+      - db-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.00
+    mem_limit: 1536m
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    command: ["sh", "-c", "exec redis-server --appendonly yes --maxmemory 192mb --maxmemory-policy noeviction --requirepass \"$${REDIS_PASSWORD}\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run setup-secrets.sh first}
+    volumes:
+      - redis-data:/data
+    networks:
+      - db-net
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.50
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  frontend-net:
+    driver: bridge
+    internal: true
+  tunnel-egress:
+    driver: bridge
+  backend-net:
+    driver: bridge
+    internal: true
+  db-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  postgres-data:
+  redis-data:
+  uploads:
+  qr-data:

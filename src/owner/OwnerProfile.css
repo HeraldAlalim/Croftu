@@ -1,0 +1,266 @@
+.qr-code-placeholder { width: 144px; height: 144px; display: grid; place-items: center; align-content: center; gap: 8px; padding: 12px; box-sizing: border-box; color: #94a3b8; text-align: center; background: #0b140d; border: 1px dashed rgba(255,255,255,.2); border-radius: 8px; }
+.qr-code-placeholder button { padding: 7px 10px; color: #052e16; background: #4ade80; border: 0; border-radius: 6px; font-weight: 700; cursor: pointer; }
+.owner-profile-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 24px 64px;
+}
+
+.owner-cover {
+  min-height: 250px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 20px;
+  background: linear-gradient(120deg, #183b22, #294b37);
+  background-position: center;
+  background-size: cover;
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  border-radius: 18px 18px 0 0;
+}
+
+.cover-upload,
+.owner-share-row button {
+  padding: 10px 14px;
+  color: #052e16;
+  background: #4ade80;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-profile-body {
+  position: relative;
+  padding: 0 32px 32px;
+  background: #101d12;
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+}
+
+.owner-avatar-upload {
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  margin-top: -52px;
+  color: #052e16;
+  background: #4ade80;
+  border: 5px solid #101d12;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  font-weight: 800;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.owner-avatar-upload img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.owner-profile-body .eyebrow {
+  margin: 20px 0 8px;
+}
+
+.owner-profile-body h1 {
+  margin: 0;
+  color: #f8fafc;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.shop-name-field {
+  display: grid;
+  max-width: 560px;
+  gap: 8px;
+  margin-top: 20px;
+  color: #a3bba5;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.shop-name-field input {
+  padding: 12px 14px;
+  color: #f8fafc;
+  background: #0b140d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.owner-email,
+.owner-feature-note {
+  color: #94a3b8;
+}
+
+.owner-pending-notice {
+  margin: 24px 0;
+  padding: 14px 16px;
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px;
+}
+
+.owner-pending-notice span {
+  display: block;
+  margin-top: 5px;
+}
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 10, 5, 0.78);
+}
+
+.owner-onboarding {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  color: #cbd5e1;
+  background: #101d12;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 14px;
+}
+
+.owner-onboarding h2 { margin: 0; color: #f8fafc; }
+.owner-onboarding > p:not(.eyebrow) { margin: 0; color: #94a3b8; line-height: 1.5; }
+.owner-onboarding label { display: grid; gap: 7px; font-size: 0.84rem; font-weight: 700; }
+.owner-onboarding input, .owner-onboarding textarea { padding: 11px; color: #f8fafc; background: #0b140d; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; }
+.owner-onboarding textarea { min-height: 88px; resize: vertical; }
+.proof-preview-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.proof-preview-list img { width: 74px; height: 74px; object-fit: cover; border-radius: 7px; }
+.onboarding-actions { display: flex; gap: 10px; }
+.onboarding-actions button { padding: 10px 14px; color: #052e16; background: #4ade80; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.onboarding-actions button:last-child { color: #cbd5e1; background: rgba(255,255,255,.08); }
+
+.owner-share-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.owner-share-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px;
+  color: #cbd5e1;
+  background: #0b140d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.offerings-management {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.offerings-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.offerings-heading h2 {
+  margin: 8px 0 20px;
+  color: #f8fafc;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 2rem;
+}
+
+.offerings-heading > span {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.offering-form {
+  display: grid;
+  grid-template-columns: 0.7fr 1.2fr 0.7fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.offering-form textarea {
+  min-height: 44px;
+  grid-column: span 2;
+  resize: vertical;
+}
+
+.offering-image-input { display: grid; gap: 5px; color: #a3bba5; font-size: .8rem; font-weight: 700; }
+.offering-image-input input { color: #94a3b8; }
+
+.offering-form button,
+.offering-actions button {
+  padding: 10px 12px;
+  color: #052e16;
+  background: #4ade80;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offerings-list {
+  display: grid;
+  gap: 10px;
+}
+
+.offering-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.offering-image { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+
+.offering-row span {
+  color: #4ade80;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.offering-row h3 { margin: 4px 0; color: #f8fafc; }
+.offering-row p { margin: 0; color: #94a3b8; }
+.offering-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.offering-actions button:nth-child(2) { color: #fecaca; background: rgba(239, 68, 68, 0.14); }
+
+@media (max-width: 620px) {
+  .owner-profile-body {
+    padding: 0 20px 24px;
+  }
+
+  .owner-share-row {
+    flex-direction: column;
+  }
+
+  .offering-form {
+    grid-template-columns: 1fr;
+  }
+
+  .offering-form textarea {
+    grid-column: auto;
+  }
+
+  .offering-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

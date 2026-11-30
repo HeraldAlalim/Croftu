@@ -1,0 +1,250 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   Staff PIN Prompt Modal — Cream & Forest Green Theme
+   Universal Font Lockdown Strict Compliance:
+   - Headings: 'Josefin Sans'
+   - Body/Descriptions: 'DM Sans'
+   - UI / Buttons / Keypad / Digits: 'Inter' with tabular figures
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.pin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(31, 39, 27, 0.72);
+  backdrop-filter: blur(6px);
+  padding: 16px;
+  animation: pinBackdropFadeIn 0.2s ease-out;
+  box-sizing: border-box;
+}
+
+@keyframes pinBackdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pin-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: #FFFFFF;
+  border: 2px solid var(--color-forest, #2E3825);
+  border-radius: var(--radius-xl, 20px);
+  box-shadow: 0 16px 48px rgba(46, 56, 37, 0.28);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+  animation: pinCardScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+}
+
+@keyframes pinCardScaleIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pin-modal-card.shake {
+  animation: pinShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes pinShake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+/* Header Icon & Title */
+.pin-modal-icon-badge {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--color-forest, #2E3825);
+  color: #FFF7E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(46, 56, 37, 0.2);
+}
+
+.pin-modal-title {
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--color-forest, #2E3825);
+  margin: 0 0 6px;
+  letter-spacing: -0.015em;
+}
+
+.pin-modal-desc {
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-muted, #57654F);
+  margin: 0 0 20px;
+  max-width: 320px;
+}
+
+/* PIN Display Dots / Input Box */
+.pin-display-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.pin-dot-cell {
+  width: 44px;
+  height: 52px;
+  border: 2px solid rgba(46, 56, 37, 0.25);
+  border-radius: var(--radius-sm, 8px);
+  background-color: #FFFDF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-forest, #2E3825);
+  transition: all 0.15s ease;
+  font-feature-settings: "tnum" 1;
+}
+
+.pin-dot-cell.filled {
+  border-color: var(--color-forest, #2E3825);
+  background-color: #F7EFE0;
+  box-shadow: 0 2px 8px rgba(46, 56, 37, 0.12);
+}
+
+.pin-dot-cell.active {
+  border-color: var(--color-food, #94460A);
+  box-shadow: 0 0 0 3px rgba(148, 70, 10, 0.2);
+}
+
+/* Hidden input for physical keyboard */
+.pin-hidden-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+/* Error feedback alert */
+.pin-modal-error {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm, 8px);
+  background-color: #FEF2F2;
+  border: 1px solid rgba(185, 28, 28, 0.3);
+  color: #B91C1C;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+/* Touch-friendly On-screen Keypad */
+.pin-keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 20px;
+}
+
+.pin-keypad-btn {
+  height: 52px;
+  background-color: #FFFDF8;
+  border: 1.5px solid rgba(46, 56, 37, 0.18);
+  border-radius: var(--radius-md, 12px);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-forest, #2E3825);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  font-feature-settings: "tnum" 1;
+}
+
+.pin-keypad-btn:hover {
+  background-color: #F8EFE0;
+  border-color: var(--color-forest, #2E3825);
+  transform: translateY(-1px);
+}
+
+.pin-keypad-btn:active {
+  transform: scale(0.96);
+}
+
+.pin-keypad-btn.action-btn {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background-color: rgba(46, 56, 37, 0.05);
+  color: var(--color-text-muted, #57654F);
+}
+
+.pin-keypad-btn.action-btn:hover {
+  background-color: rgba(46, 56, 37, 0.12);
+  color: var(--color-forest, #2E3825);
+}
+
+/* Modal Actions */
+.pin-modal-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.pin-action-btn {
+  flex: 1;
+  padding: 12px 18px;
+  border-radius: var(--radius-full, 9999px);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  border: none;
+}
+
+.pin-action-btn--primary {
+  background-color: var(--color-forest, #2E3825);
+  color: #FFF7E8;
+  box-shadow: 0 4px 12px rgba(46, 56, 37, 0.2);
+}
+
+.pin-action-btn--primary:hover:not(:disabled) {
+  background-color: #1F271B;
+  transform: translateY(-1px);
+}
+
+.pin-action-btn--primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pin-action-btn--secondary {
+  background-color: transparent;
+  color: var(--color-forest, #2E3825);
+  border: 1.5px solid rgba(46, 56, 37, 0.3);
+}
+
+.pin-action-btn--secondary:hover {
+  background-color: rgba(46, 56, 37, 0.08);
+}

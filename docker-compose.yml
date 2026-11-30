@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tastyteasy}
+      POSTGRES_USER: ${POSTGRES_USER:-tastyteasy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tastyteasy} -d ${POSTGRES_DB:-tastyteasy}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  api-1:
+    build:
+      context: .
+      dockerfile: api_service/Dockerfile
+    environment:
+      APP_ENV: development
+      REDIS_URL: redis://redis:6379/0
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-tastyteasy}
+      PGUSER: ${POSTGRES_USER:-tastyteasy}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    depends_on:
+      redis:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+  api-2:
+    build:
+      context: .
+      dockerfile: api_service/Dockerfile
+    environment:
+      APP_ENV: development
+      REDIS_URL: redis://redis:6379/0
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-tastyteasy}
+      PGUSER: ${POSTGRES_USER:-tastyteasy}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    depends_on:
+      redis:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  qr:
+    build:
+      context: .
+      dockerfile: qr_service/Dockerfile
+    environment:
+      APP_ENV: development
+      REDIS_URL: redis://redis:6379/1
+      QR_SERVICE_URL: ${QR_SERVICE_URL:-http://localhost:8001}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5173}
+    depends_on:
+      - redis
+    ports:
+      - "127.0.0.1:8001:8000"
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  postgres-data:

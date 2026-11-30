@@ -1,0 +1,157 @@
+.bipolar-rating-component {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans, 'Inter', sans-serif);
+  vertical-align: middle;
+  flex-wrap: wrap;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Segmented Bar Track */
+.bipolar-scale-segments {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border-radius: var(--radius-full, 9999px);
+}
+
+.bipolar-segment {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: transform 0.15s ease, color 0.15s ease;
+  line-height: 1;
+}
+
+.is-interactive .bipolar-segment {
+  cursor: pointer;
+}
+
+.is-interactive .bipolar-segment:hover {
+  transform: scale(1.22);
+}
+
+.segment-star-icon {
+  font-family: var(--font-sans, 'Inter', sans-serif);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #c9c3b4;
+  line-height: 1;
+  display: inline-block;
+  transform: translateY(2px);
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.bipolar-segment.filled .segment-star-icon {
+  color: #D97706; /* High contrast warm gold */
+}
+
+/* Polarity Coloration */
+.tone-critical .bipolar-segment.filled .segment-star-icon {
+  color: #DC2626;
+}
+.tone-guarded .bipolar-segment.filled .segment-star-icon {
+  color: #EA580C;
+}
+.tone-neutral .bipolar-segment.filled .segment-star-icon {
+  color: #CA8A04;
+}
+.tone-positive .bipolar-segment.filled .segment-star-icon {
+  color: #16A34A;
+}
+.tone-exceptional .bipolar-segment.filled .segment-star-icon {
+  color: #059669;
+}
+
+/* Numeric Score Pill */
+.bipolar-score-pill {
+  font-size: var(--font-caption, 0.75rem);
+  font-weight: 700;
+  color: var(--color-forest, #2E3825);
+  background: transparent;
+  padding: 2px 4px;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* Semantic Polarity Tier Label */
+.bipolar-polarity-label {
+  font-size: var(--font-caption, 0.75rem);
+  font-weight: 600;
+  color: var(--color-forest, #2E3825);
+  letter-spacing: 0.01em;
+  white-space: normal;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* Tone-based label badges */
+.tone-exceptional .bipolar-polarity-label {
+  color: #047857;
+}
+.tone-positive .bipolar-polarity-label {
+  color: #15803D;
+}
+.tone-critical .bipolar-polarity-label {
+  color: #B91C1C;
+}
+
+/* Sizes */
+.size-sm .segment-star-icon {
+  font-size: 0.95rem;
+  transform: translateY(1.5px);
+}
+.size-sm .bipolar-scale-segments {
+  gap: 2px;
+  padding: 2px 4px;
+}
+.size-sm .bipolar-score-pill {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+}
+.size-sm .bipolar-polarity-label {
+  font-size: 0.7rem;
+}
+
+.size-lg .segment-star-icon {
+  font-size: 1.45rem;
+  transform: translateY(2.5px);
+}
+.size-lg .bipolar-scale-segments {
+  gap: 6px;
+  padding: 6px 10px;
+}
+.size-lg .bipolar-score-pill {
+  font-size: 0.88rem;
+  padding: 4px 10px;
+}
+.size-lg .bipolar-polarity-label {
+  font-size: 0.88rem;
+}
+
+/* Light / On Dark variant support */
+.on-dark .bipolar-scale-segments {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.on-dark .segment-star-icon {
+  color: rgba(255, 255, 255, 0.35);
+}
+.on-dark .bipolar-segment.filled .segment-star-icon {
+  color: #FBBF24;
+}
+.on-dark .bipolar-score-pill {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.18);
+}
+.on-dark .bipolar-polarity-label {
+  color: #FFF7E8;
+}

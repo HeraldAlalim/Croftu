@@ -1,0 +1,85 @@
+.user-hub {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 24px;
+}
+
+.user-hub-intro {
+  max-width: 660px;
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  color: var(--color-forest, #2E3825);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.user-hub h1 {
+  color: var(--color-forest, #2E3825);
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.1;
+  margin: 12px 0;
+  font-weight: 800;
+}
+
+.user-hub-intro > p:last-child {
+  color: var(--color-text-muted, #57654F);
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+.user-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.user-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 190px;
+  padding: 24px;
+  color: var(--color-text-dark, #1F271B);
+  background: #FFFFFF;
+  border: 1.5px solid rgba(46, 56, 37, 0.14);
+  border-radius: 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(46, 56, 37, 0.06);
+  transition: all 0.2s ease;
+}
+
+.user-hub-card:hover {
+  border-color: var(--color-forest, #2E3825);
+  box-shadow: 0 8px 24px rgba(46, 56, 37, 0.12);
+  transform: translateY(-3px);
+}
+
+.user-hub-card span {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-forest, #2E3825);
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+}
+
+.user-hub-card small {
+  color: var(--color-text-muted, #57654F);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.user-hub-card strong {
+  color: var(--color-forest, #2E3825);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .user-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}

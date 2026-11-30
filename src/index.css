@@ -1,0 +1,466 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   UNIVERSAL FONT LOCKDOWN & DESIGN SYSTEM TOKENS
+   Self-hosted / Privacy-friendly modern typography system:
+   - Headings (Josefin Sans, Trebuchet MS, Century Gothic, sans-serif)
+   - Body Text (DM Sans, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif)
+   - UI Elements & Numbers (Inter, -apple-system, BlinkMacSystemFont, sans-serif)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Strict 3-Role Typography System */
+  --font-heading: 'Josefin Sans', 'Trebuchet MS', 'Century Gothic', sans-serif;
+  --font-body:    'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-ui:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Aliases for backwards compatibility */
+  --font-sans:    var(--font-body);
+  --font-serif:   var(--font-heading);
+  --font-display: var(--font-heading);
+
+  /* Hierarchical Font Scale */
+  --font-h1: clamp(1.75rem, 3.5vw, 2.25rem);
+  --font-h2: clamp(1.35rem, 2.5vw, 1.75rem);
+  --font-h3: clamp(1.05rem, 1.8vw, 1.25rem);
+  --font-body-size: 0.9375rem;
+  --font-body-sm: 0.8125rem;
+  --font-caption: 0.75rem;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.6;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* WCAG AA/AAA Verified Color Palette (White & Cream Text Contrast >= 6.3:1) */
+  --color-food: #94460A;          /* Amber/Burnt Orange: 6.7:1 on #FFF, 6.3:1 on Cream */
+  --color-food-hover: #7D3907;
+  --color-food-surface: #F9EBE0;
+
+  --color-product: #8B1E2E;       /* Deep Crimson: 9.0:1 on #FFF, 8.5:1 on Cream */
+  --color-product-hover: #721623;
+  --color-product-surface: #F8E5E8;
+
+  --color-services: #2B485C;      /* Slate Blue: 9.6:1 on #FFF, 9.0:1 on Cream */
+  --color-services-hover: #213847;
+  --color-services-surface: #E3EAF0;
+
+  --color-forest: #2E3825;        /* Deep Olive Forest */
+  --color-forest-light: #3D4A32;
+  --color-cream-bg: #FFF7E8;
+  --color-cream-card: #FFFFFF;
+  --color-text-dark: #1F271B;
+  --color-text-muted: #57654F;
+  --color-text-light: #FFFFFF;
+  --color-text-cream: #FFF7E8;
+
+  /* Card and Layout Spacing Tokens */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  --primary: var(--color-forest, #2E3825);
+  --bg-color: var(--color-cream-bg, #FFF7E8);
+  --card-bg: #FFFFFF;
+  --text-main: var(--color-text-dark, #1F271B);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   GLOBAL CSS RESET & UNIVERSAL FONT LOCKDOWN
+   Strictly applies approved fonts across *, body, button, input, and select.
+   Prevents any browser default fonts (serif, monospace, etc.) from loading.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  font-family: var(--font-body);
+}
+
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-cream-bg);
+  color: var(--color-text-dark);
+  font-family: var(--font-body);
+  font-size: var(--font-body-size);
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui) !important;
+}
+
+/* UI Elements & Numbers (Navigation, buttons, micro-copy, badges, tables, pricing) */
+table,
+thead,
+tbody,
+tr,
+th,
+td {
+  font-family: var(--font-ui) !important;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   ROLE 1: HEADINGS (Josefin Sans)
+   Strictly for H1, H2, and large display titles (geometric character)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+h1,
+h2,
+.display-title,
+.hero-title,
+.page-title,
+.section-title,
+.title-large,
+.large-display-title,
+.ds-topbar-title,
+.dp-page-header h1,
+.dp-panel-title,
+.social-header h1,
+.owner-page-header h1,
+.operations-header h1,
+.shop-modal-header h2,
+.profile-auth-title,
+.promo-hero-title,
+.promo-modal-title,
+.card-title,
+.offering-title,
+.user-hub h1,
+.dev-dashboard h1 {
+  font-family: var(--font-heading) !important;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: var(--font-h1);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color: var(--color-text-dark);
+  margin: 0 0 var(--space-3);
+}
+
+h2 {
+  font-size: var(--font-h2);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  letter-spacing: -0.018em;
+  color: var(--color-text-dark);
+  margin: 0 0 var(--space-2);
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  letter-spacing: -0.01em;
+  color: var(--color-text-dark);
+  margin: 0 0 var(--space-2);
+}
+
+h3 {
+  font-size: var(--font-h3);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   ROLE 2: BODY TEXT (DM Sans)
+   All standard paragraphs, descriptions, and article text (line-height >= 1.5)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+p,
+article,
+section,
+blockquote,
+dd,
+dt,
+li,
+.body-text,
+.description,
+.desc,
+.article-text,
+.article-content,
+.card-desc,
+.promo-hero-desc,
+.promo-tile-sub,
+.offering-desc,
+.page-content p,
+.profile-auth-sub,
+.empty-marketplace-state,
+.empty-feed-placeholder,
+.social-card-caption {
+  font-family: var(--font-body);
+  line-height: 1.6; /* Strictly maintains >= 1.5 */
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   ROLE 3: UI ELEMENTS & NUMBERS (Inter)
+   Functional UI components: navigation, buttons, micro-copy, badges,
+   form inputs, textareas, placeholders, alerts, tooltips, footers,
+   and all numerical data.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+button,
+input,
+select,
+textarea,
+label,
+nav,
+nav a,
+footer,
+footer a,
+.btn,
+.button,
+.nav-link,
+.badge,
+.tag,
+.chip,
+.pill,
+.tab,
+.tooltip,
+.alert,
+.notice,
+.toast,
+.status,
+.microcopy,
+.micro-copy,
+.eyebrow,
+.caption,
+.meta,
+.dp-btn,
+.dp-pill,
+.dp-alert,
+.ds-nav-link,
+.ds-sidebar-eyebrow,
+.tab-label,
+.header-pill-btn,
+.header-input,
+.promo-eyebrow-tag,
+.promo-modal-badge,
+.promo-modal-input,
+.promo-modal-submit-btn,
+.promo-modal-label,
+.marketplace-card-badge,
+.card-action-pill,
+.category-card-text,
+.card-subtitle,
+.card-meta-line,
+.shop-back-btn,
+.shop-share-btn,
+.shop-tab-btn,
+.offering-action-pill,
+.modal-confirm-btn,
+.modal-dismiss-btn,
+.clear-search-btn,
+.post-upload-button,
+.post-sample-button,
+.post-submit-btn,
+.post-cancel-btn,
+.post-change-img-btn,
+.post-field-label,
+.auth-tab-btn,
+.auth-submit-btn,
+.auth-demo-btn,
+.auth-alert,
+.badge-2fa-verified,
+.status-pill {
+  font-family: var(--font-ui) !important;
+}
+
+/* Explicit Form Inputs & Placeholders */
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-ui) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-family: var(--font-ui) !important;
+  opacity: 0.72;
+}
+
+/* Code / pre blocks strictly use Inter rather than system monospace */
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-ui) !important;
+}
+
+/* Numerical Data: Prices, counts, counters, stats, ratings, scores, timestamps, zipcodes */
+.number,
+.num,
+.numeric,
+.price,
+.count,
+.counter,
+.stat,
+.stats,
+.stat-value,
+.dp-stat-value,
+.dp-listing-count,
+.dp-filter-count,
+.card-price,
+.offering-price,
+.social-post-counter-badge,
+.feed-card-page-number,
+.rating,
+.score,
+.bipolar-score-pill,
+.bipolar-segment,
+.segment-star-icon,
+.social-rating-asterisks,
+.timestamp,
+.date,
+.time,
+.badge-count,
+.zipcode-input,
+.zip-input,
+.post-zipcode-input,
+.pending-count,
+.shop-item-count,
+.listing-category-count,
+.otp-code-input,
+[data-numeric] {
+  font-family: var(--font-ui) !important;
+  font-feature-settings: "tnum" 1; /* Tabular numerals for clean alignment */
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CONTAINER AND SHELL UTILITIES
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* Book-inspired cream shell */
+.book-shell {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-cream-bg);
+  color: var(--color-forest);
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+.account-review-notice {
+  width: min(560px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: clamp(48px, 12vh, 120px) 0;
+}
+
+.account-review-notice h1 {
+  margin: 12px 0;
+  color: var(--color-forest);
+  font-family: var(--font-heading);
+}
+
+.account-review-notice > p:not(.eyebrow) {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.account-review-notice button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  color: var(--color-cream-bg);
+  background: var(--color-forest);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Legacy admin/owner/dev dark shell */
+.app-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  box-sizing: border-box;
+}
+
+.main-content {
+  background: var(--color-cream-bg, #FFF7E8);
+  border-radius: 0;
+  padding: 0;
+  min-height: calc(100vh - 80px);
+  animation: fadeIn 0.4s ease-out;
+}
+
+.page-content h2 {
+  margin-top: 0;
+  color: var(--color-forest, #2E3825);
+  font-family: var(--font-heading) !important;
+}
+
+.page-content p {
+  color: var(--color-text-dark, #1F271B);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ui-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: var(--ui-icon-source) center / contain no-repeat;
+  mask: var(--ui-icon-source) center / contain no-repeat;
+}
+
+.ui-icon-close { --ui-icon-source: url('/Icons/close.svg'); }
+.ui-icon-check { --ui-icon-source: url('/Icons/Check.svg'); }
+.ui-icon-search { --ui-icon-source: url('/Icons/search.svg'); }
+.ui-icon-shield { --ui-icon-source: url('/Icons/shield.svg'); }
+.ui-icon-paperclip { --ui-icon-source: url('/Icons/paperClip.svg'); }
+.ui-icon-store { --ui-icon-source: url('/Icons/store.svg'); }
+.ui-icon-food { --ui-icon-source: url('/Icons/FOOD.svg'); }
+.ui-icon-product { --ui-icon-source: url('/Icons/PRODUCT.svg'); }
+.ui-icon-profile { --ui-icon-source: url('/Icons/PROFILE.svg'); }
+.ui-icon-comment { --ui-icon-source: url('/Icons/Comment.svg'); }
+.ui-icon-people { --ui-icon-source: url('/Icons/people.svg'); }
+.ui-icon-peso { --ui-icon-source: url('/Icons/peso.svg'); }
+.ui-icon-star { --ui-icon-source: url('/Icons/star.svg'); }
+.ui-icon-arrow { --ui-icon-source: url('/Icons/rightwardArrow.svg'); }

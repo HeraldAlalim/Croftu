@@ -1,0 +1,243 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   USER MILESTONE BADGE - STRICT TYPOGRAPHY & ELEGANT TIER THEMES
+   Headings: Josefin Sans | Body: DM Sans | UI Elements & Numbers: Inter
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.milestone-badge-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ── Badge Pill ── */
+.milestone-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  text-decoration: none;
+  position: relative;
+  overflow: visible;
+}
+
+.milestone-badge-pill:hover {
+  transform: translateY(-1px);
+}
+
+.milestone-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.milestone-glyph-img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+  display: block;
+}
+
+.milestone-name {
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.milestone-duration-tag {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-weight: 600;
+  font-feature-settings: "tnum" 1;
+  opacity: 0.85;
+}
+
+/* ── Sizes ── */
+.milestone-badge-pill.size-sm {
+  padding: 3px 8px;
+  font-size: 0.72rem;
+}
+
+.milestone-badge-pill.size-sm .milestone-glyph {
+  font-size: 0.8rem;
+}
+
+.milestone-badge-pill.size-md {
+  padding: 5px 12px;
+  font-size: 0.8125rem;
+}
+
+.milestone-badge-pill.size-md .milestone-glyph {
+  font-size: 0.95rem;
+}
+
+.milestone-badge-pill.size-lg {
+  padding: 8px 18px;
+  font-size: 0.9375rem;
+  border-width: 2px;
+}
+
+.milestone-badge-pill.size-lg .milestone-glyph {
+  font-size: 1.2rem;
+}
+
+/* ── Distinct Tier Themes ── */
+
+/* 1. Turner */
+.tier-theme-page-turner {
+  background: transparent;
+  color: #C2410C;
+}
+
+/* 2. Avid */
+.tier-theme-avid-reader {
+  background: transparent;
+  color: #334155;
+}
+
+/* 3. Connoisseur */
+.tier-theme-book-connoisseur {
+  background: transparent;
+  color: #B45309;
+}
+
+/* 4. Bibliophile */
+.tier-theme-bibliophile {
+  background: transparent;
+  color: #047857;
+}
+
+/* 5. Literary Scholar */
+.tier-theme-literary-scholar {
+  background: transparent;
+  color: #1D4ED8;
+}
+
+/* 6. Grand Archivist */
+.tier-theme-grand-archivist {
+  background: transparent;
+  color: #7C3AED;
+}
+
+@keyframes archivistGlow {
+  from {
+    box-shadow: 0 3px 12px rgba(147, 51, 234, 0.3);
+  }
+  to {
+    box-shadow: 0 5px 20px rgba(245, 158, 11, 0.5);
+  }
+}
+
+/* ── Extended Profile Hero Card Integration ── */
+.milestone-profile-card-widget {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(46, 56, 37, 0.16);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(46, 56, 37, 0.05);
+}
+
+.milestone-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.milestone-rank-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.milestone-tagline-text {
+  margin: 0;
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #57654F;
+}
+
+/* Progress Bar */
+.milestone-progress-track {
+  width: 100%;
+  height: 8px;
+  background-color: #F1F5F9;
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.milestone-progress-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.milestone-progress-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  color: #64748B;
+  font-feature-settings: "tnum" 1;
+}
+
+.milestone-progress-meta-row strong {
+  color: var(--color-forest, #2E3825);
+  font-weight: 700;
+}
+
+/* Tooltip Popup */
+.milestone-tooltip-box {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--color-forest, #2E3825);
+  color: #FFFFFF;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
+  pointer-events: none;
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  line-height: 1.4;
+  text-align: center;
+  animation: tooltipFade 0.15s ease-out;
+}
+
+.milestone-tooltip-box::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: var(--color-forest, #2E3825) transparent transparent transparent;
+}
+
+.milestone-tooltip-box strong {
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+}
+
+@keyframes tooltipFade {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

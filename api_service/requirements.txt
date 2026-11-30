@@ -1,0 +1,14 @@
+# Pinned production dependencies for TastyTeasy backend
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+PyJWT[crypto]==2.14.0
+argon2-cffi==25.1.0
+redis==8.1.0
+psycopg[binary,pool]==3.3.6
+psycopg-pool==3.3.3
+pillow==12.3.0
+qrcode[pil]==8.2
+cryptography==50.0.2
+python-dotenv==1.2.3
+reportlab==5.0.1
+pydantic==2.13.5

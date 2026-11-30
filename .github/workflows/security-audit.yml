@@ -1,0 +1,48 @@
+name: Security Audit Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  secret-leak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShiftLeft Secret Scan
+        uses: ShiftLeftSecurity/scan-action@v2
+        with:
+          fail-on-detect: true
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AppThreat SAST Scan
+        uses: AppThreat/sast-scan-action@v1
+        with:
+          language: javascript
+          fail-on-findings: true
+  container-iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy Scan (Dockerfiles / Images)
+        uses: aquasecurity/trivy-action@v0
+        with:
+          scan-type: fs
+          ignore-unfixed: true
+          format: table
+  dast:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZAP Full Scan (local only)
+        uses: zaproxy/action-full-scan@v0
+        with:
+          target: ${{ env.TARGET_URL }}
+          fail-on-high: true
+          max-duration: 5m

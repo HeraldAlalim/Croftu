@@ -1,0 +1,171 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   SHARED ITEM CARD STYLING (Food, Product, Services)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.shared-item-card {
+  margin-top: 8px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  color: #1F271B;
+  text-align: left;
+  display: block;
+}
+
+.shared-item-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.shared-item-card:focus-visible {
+  outline: 2px solid #2E3825;
+}
+
+/* Category Themes */
+.shared-item-card.theme-food {
+  border-color: var(--color-food, #94460A);
+}
+.shared-item-card.theme-product {
+  border-color: var(--color-product, #8B1E2E);
+}
+.shared-item-card.theme-services {
+  border-color: var(--color-services, #2B485C);
+}
+
+.shared-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.shared-card-badge {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.theme-food .shared-card-badge {
+  background: var(--color-food-surface, #F9EBE0);
+  color: var(--color-food, #94460A);
+}
+
+.theme-product .shared-card-badge {
+  background: var(--color-product-surface, #F8E5E8);
+  color: var(--color-product, #8B1E2E);
+}
+
+.theme-services .shared-card-badge {
+  background: var(--color-services-surface, #E3EAF0);
+  color: var(--color-services, #2B485C);
+}
+
+.shared-card-price {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #1F271B;
+}
+
+.shared-card-body {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.shared-card-content {
+  flex: 1;
+}
+
+.shared-card-title {
+  margin: 0 0 4px;
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1F271B;
+  line-height: 1.25;
+}
+
+.shared-card-shop-name {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #2E3825;
+}
+
+.shared-card-trust-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.badge-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.verified-badge {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #C8E6C9;
+}
+
+.shared-badge {
+  background: #FFF3E0;
+  color: #E65100;
+  border: 1px solid #FFE0B2;
+}
+
+.shared-card-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.highlight-pill {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.68rem;
+  background: #F4F1E8;
+  color: #2E3825;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.shared-card-action {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #E5DEC9;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #2E3825;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shared-card-action .arrow-icon {
+  font-size: 0.85rem;
+  transition: transform 0.15s ease;
+}
+
+.shared-item-card:hover .arrow-icon {
+  transform: translateX(3px);
+}

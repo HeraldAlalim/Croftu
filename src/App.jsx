@@ -1,0 +1,301 @@
+import './App.css';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ShopSettingsProvider } from './context/ShopSettingsContext';
+import { OperationsProvider } from './context/OperationsContext';
+import { ReviewsProvider } from './context/ReviewsContext';
+import { useAuth } from './context/AuthContext';
+import DashboardShell from './components/DashboardShell';
+import ErrorBoundary from './components/ErrorBoundary';
+import PilotFeatureUnavailable from './components/PilotFeatureUnavailable';
+import AgeGateModal from './components/AgeGateModal';
+import CookieConsentBanner from './components/CookieConsentBanner';
+import PrivacyPolicyModal from './components/PrivacyPolicyModal';
+import Food from './food/Food';
+import Home from './home/Home';
+import Connect from './connect/Connect';
+import Services from './services/Services';
+import Product from './product/Product';
+import Auth from './auth/Auth';
+import UserHub from './user/UserHub';
+import UserProfile from './user/UserProfile';
+import OwnerProfile from './owner/OwnerProfile';
+import OwnerSettings from './owner/OwnerSettings';
+import OwnerInfo from './owner/OwnerInfo';
+import OwnerShop from './owner/OwnerShop';
+import Ingredients from './owner/Ingredients';
+import ShopPage from './owner/ShopPage';
+import DevOverviewDashboard from './dev/DevOverviewDashboard';
+import DevDashboard from './dev/DevDashboard';
+import DevUserAccounts from './dev/DevUserAccounts';
+import DevProfile from './dev/DevProfile';
+import Orders from './operations/Orders';
+import Calendar from './operations/Calendar';
+import Analytics from './operations/Analytics';
+import OrderMonitoring from './operations/OrderMonitoring';
+import POSCustomer from './operations/POSCustomer';
+import ReservationPOS from './operations/ReservationPOS';
+import TransactionTracker from './components/TransactionTracker';
+
+// Routes that render the clean book-inspired mobile frontend for
+// guests and regular users (not Owner / Mod).
+const USER_FRONTEND_PATHS = [
+  '/',
+  '/social',
+  '/food',
+  '/product',
+  '/services',
+  '/profile',
+  '/user/profile',
+  '/login',
+  '/signup',
+  '/connect',
+  '/track',
+  '/transaction',
+  '/order-monitoring',
+  '/pos-customer',
+  '/reservation',
+  '/orders',
+  '/pos-staff',
+  '/pos-reservation',
+  '/calendar',
+  '/analytics',
+];
+
+function isUserFrontendPath(pathname) {
+  return USER_FRONTEND_PATHS.includes(pathname) || pathname.startsWith('/shop/');
+}
+
+function RoleRoute({ roles, children }) {
+  const { user, isAuthenticated } = useAuth();
+  return isAuthenticated && roles.includes(user.role) ? children : <Navigate to="/login" replace />;
+}
+
+/** Cream book-inspired wrapper — for guests and regular User accounts. */
+function UserFrontendLayout({ children }) {
+  return (
+    <div className="book-shell">
+      {children}
+    </div>
+  );
+}
+
+function AccountReviewNotice({ status, logout, message }) {
+  const isChecking = status === 'checking';
+  const hasError = status === 'error';
+  const isDeclined = status === 'declined';
+  return (
+    <main className="account-review-notice">
+      <p className="eyebrow">Account review</p>
+      <h1>
+        {isChecking
+          ? 'Checking your account'
+          : hasError
+            ? 'Account service unavailable'
+            : isDeclined
+              ? 'Your account was not approved'
+              : 'Your account is awaiting review'}
+      </h1>
+      <p>
+        {message || (isChecking
+          ? 'Verifying your account approval with the review service.'
+          : hasError
+            ? 'Your account status could not be verified. Please log out and try again later.'
+            : isDeclined
+              ? 'A moderator has declined this account. Please contact the site team if you believe this was a mistake.'
+              : 'A moderator needs to review and approve your account before you can access the public community.')}
+      </p>
+      {!isChecking && <button type="button" onClick={logout}>Log out</button>}
+    </main>
+  );
+}
+
+/**
+ * Book-inspired cream dashboard wrapper for Owner and Mod accounts.
+ * Mod accounts are limited to the account-management routes below.
+ */
+function AdminLayout({ children }) {
+  const { accountSyncError } = useAuth();
+  return (
+    <DashboardShell>
+      {accountSyncError && <p className="account-review-error" role="alert">{accountSyncError}</p>}
+      <ErrorBoundary>{children}</ErrorBoundary>
+    </DashboardShell>
+  );
+}
+
+/**
+ * Routes available inside the Owner/Mod dashboard layout.
+ */
+function OwnerDevRoutes() {
+  return (
+    <Routes>
+      {/* ── User-facing pages (social feed, food, etc.) ── */}
+      <Route path="/" element={<Food />} />
+      <Route path="/social" element={<Home />} />
+      <Route path="/food"          element={<Food />} />
+      <Route path="/product"       element={<Product />} />
+      <Route path="/services"      element={<Services />} />
+      <Route path="/profile"       element={<UserProfile />} />
+      <Route path="/user/profile"  element={<UserProfile />} />
+      <Route path="/connect" element={<Connect />} />
+      <Route path="/track" element={<PilotFeatureUnavailable feature="Order tracking" />} />
+      <Route path="/transaction" element={<PilotFeatureUnavailable feature="Order tracking" />} />
+
+      {/* ── Owner pages (Settings placed right after Profile) ── */}
+      <Route path="/owner/profile"      element={<RoleRoute roles={['Owner']}><OwnerProfile /></RoleRoute>} />
+      <Route path="/owner/settings"     element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+      <Route path="/settings"           element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+      <Route path="/owner/information"  element={<RoleRoute roles={['Owner']}><OwnerInfo /></RoleRoute>} />
+      <Route path="/owner/info"         element={<RoleRoute roles={['Owner']}><OwnerInfo /></RoleRoute>} />
+      <Route path="/owner/shop"         element={<RoleRoute roles={['Owner']}><OwnerShop /></RoleRoute>} />
+      <Route path="/ingredients"        element={<RoleRoute roles={['Owner', 'Dev']}><Ingredients /></RoleRoute>} />
+      <Route path="/shop/:shopEmail"    element={<ShopPage />} />
+
+      {/* Verification Queue relocated natively inside Owner Settings */}
+      <Route path="/owner/reviews"      element={<Navigate to="/owner/settings?tab=verification" replace />} />
+
+      {/* ── Dev pages ── */}
+      <Route path="/dev"           element={<RoleRoute roles={['Dev']}><DevOverviewDashboard /></RoleRoute>} />
+      <Route path="/dev/community" element={<RoleRoute roles={['Dev']}><DevDashboard /></RoleRoute>} />
+      <Route path="/dev/users"     element={<RoleRoute roles={['Dev']}><DevUserAccounts viewType="users" /></RoleRoute>} />
+      <Route path="/dev/shops"     element={<RoleRoute roles={['Dev']}><DevUserAccounts viewType="shops" /></RoleRoute>} />
+      <Route path="/dev/all"       element={<RoleRoute roles={['Dev']}><DevUserAccounts viewType="all" /></RoleRoute>} />
+      <Route path="/dev/profile"   element={<RoleRoute roles={['Dev']}><DevProfile /></RoleRoute>} />
+
+      {/* ── Operations / POS pages ── */}
+      <Route path="/orders"           element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
+      <Route path="/pos-staff"        element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
+      <Route path="/reservation"      element={<RoleRoute roles={['Owner', 'Dev']}><POSCustomer /></RoleRoute>} />
+      <Route path="/pos-reservation"  element={<RoleRoute roles={['Owner', 'Dev']}><ReservationPOS /></RoleRoute>} />
+      <Route path="/pos-customer"     element={<RoleRoute roles={['Owner', 'Dev']}><POSCustomer /></RoleRoute>} />
+      <Route path="/calendar"         element={<RoleRoute roles={['Owner', 'Dev']}><Calendar /></RoleRoute>} />
+      <Route path="/analytics"        element={<RoleRoute roles={['Owner', 'Dev']}><Analytics /></RoleRoute>} />
+      <Route path="/order-monitoring" element={<RoleRoute roles={['Owner', 'Dev']}><OrderMonitoring /></RoleRoute>} />
+      <Route path="/track"            element={<TransactionTracker />} />
+      <Route path="/transaction"      element={<TransactionTracker />} />
+
+      {/* ── Auth pages (reachable even while logged in) ── */}
+      <Route path="/login"  element={<Auth initialMode="login" />} />
+      <Route path="/signup" element={<Auth initialMode="signup" />} />
+
+      {/* ── Fallback ── */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+/**
+ * Root layout switcher.
+ * - Owner / Dev → AdminLayout (DashboardShell).
+ * - Guests / Users → UserFrontendLayout for public paths, AdminLayout for protected paths.
+ */
+function AppShell() {
+  const location = useLocation();
+  const { user, isAuthenticated, logout, accountReady, accountSyncError } = useAuth();
+  const isOwnerOrDev = isAuthenticated && (user?.role === 'Owner' || user?.role === 'Dev');
+  const isModManagementPath = location.pathname.startsWith('/dev');
+  const onUserFrontend = isUserFrontendPath(location.pathname);
+
+  if (isAuthenticated && !accountReady) {
+    return (
+      <UserFrontendLayout>
+        <AccountReviewNotice
+          status={accountSyncError ? 'error' : 'checking'}
+          message={accountSyncError}
+          logout={logout}
+        />
+      </UserFrontendLayout>
+    );
+  }
+
+  if (isAuthenticated && user?.role === 'User' && user.approvalStatus !== 'approved') {
+    return (
+      <UserFrontendLayout>
+        <AccountReviewNotice status={user.approvalStatus} logout={logout} />
+      </UserFrontendLayout>
+    );
+  }
+
+  if (user?.role === 'Dev' && !isModManagementPath) {
+    return <Navigate to="/dev" replace />;
+  }
+
+  // Owner accounts keep the dashboard sidebar on every route.
+  if (isOwnerOrDev) {
+    return (
+      <AdminLayout>
+        <OwnerDevRoutes />
+      </AdminLayout>
+    );
+  }
+
+  // Regular user / guest routing (with visibility guard on public terminals)
+  return onUserFrontend ? (
+    <UserFrontendLayout>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<Food />} />
+          <Route path="/social" element={<Home />} />
+          <Route path="/food"         element={<Food />} />
+          <Route path="/product"      element={<Product />} />
+          <Route path="/services"     element={<Services />} />
+          <Route path="/profile"      element={<UserProfile />} />
+          <Route path="/user/profile" element={<UserProfile />} />
+          <Route path="/connect" element={<Connect />} />
+          <Route path="/track" element={<TransactionTracker />} />
+          <Route path="/transaction" element={<TransactionTracker />} />
+          <Route path="/order-monitoring" element={<OrderMonitoring />} />
+          <Route path="/pos-customer" element={<POSCustomer />} />
+          <Route path="/reservation" element={<POSCustomer />} />
+          <Route path="/orders" element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
+          <Route path="/pos-staff" element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
+          <Route path="/pos-reservation" element={<RoleRoute roles={['Owner', 'Dev']}><ReservationPOS /></RoleRoute>} />
+          <Route path="/calendar" element={<RoleRoute roles={['Owner', 'Dev']}><Calendar /></RoleRoute>} />
+          <Route path="/analytics" element={<RoleRoute roles={['Owner', 'Dev']}><Analytics /></RoleRoute>} />
+          <Route path="/shop/:shopEmail" element={<ShopPage />} />
+          <Route path="/login"        element={<Auth initialMode="login" />} />
+          <Route path="/signup"       element={<Auth initialMode="signup" />} />
+          <Route path="/settings"     element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+          <Route path="/owner/settings" element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+        </Routes>
+      </ErrorBoundary>
+    </UserFrontendLayout>
+  ) : (
+    <div className="app-container">
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/user" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><UserHub /></RoleRoute>} />
+          <Route path="/connect" element={<Connect />} />
+          <Route path="/track" element={<PilotFeatureUnavailable feature="Order tracking" />} />
+          <Route path="/transaction" element={<PilotFeatureUnavailable feature="Order tracking" />} />
+          <Route path="/shop/:shopEmail" element={<ShopPage />} />
+          <Route path="/settings" element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+          <Route path="/owner/settings" element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ErrorBoundary>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <ShopSettingsProvider>
+          <HashRouter>
+            <OperationsProvider>
+              <ReviewsProvider>
+                <AppShell />
+                <AgeGateModal />
+                <CookieConsentBanner />
+                <PrivacyPolicyModal />
+              </ReviewsProvider>
+            </OperationsProvider>
+          </HashRouter>
+        </ShopSettingsProvider>
+      </AuthProvider>
+    </ErrorBoundary>
+  );
+}

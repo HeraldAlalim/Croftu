@@ -1,0 +1,98 @@
+.user-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #2E3825;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.28);
+  z-index: 1000;
+  padding: 10px 16px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.user-bottom-nav-inner {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+.nav-tab-item {
+  text-decoration: none;
+  color: #FFF7E8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  flex: 0 0 auto;
+}
+
+.nav-tab-item:active {
+  transform: scale(0.95);
+}
+
+.tab-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #FFF7E8;
+  border-radius: 8px;
+  padding: 4px 6px;
+  min-width: 54px;
+  height: 48px;
+  box-sizing: border-box;
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+.tab-icon {
+  width: 26px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+  transition: filter 0.2s ease;
+}
+
+.tab-label {
+  font-size: 0.65rem;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-weight: 600;
+  color: #FFF7E8;
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* Active Tab Highlight */
+.nav-tab-item.active .tab-box {
+  background-color: #FFF7E8;
+  border-color: #FFF7E8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.nav-tab-item.active .tab-icon {
+  /* white SVG → #2E3825 exactly: start from black, then shift to brand green */
+  filter: brightness(0) saturate(100%) invert(18%) sepia(28%) saturate(600%) hue-rotate(57deg) brightness(95%);
+}
+
+.nav-tab-item.active .tab-label {
+  color: #2E3825;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .user-bottom-nav-inner {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  
+  .tab-box {
+    min-width: 48px;
+    padding: 3px 4px;
+  }
+}

@@ -1,0 +1,262 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   COOKIE & PRIVACY CONSENT BANNER
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.cookie-banner-wrapper {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  left: 20px;
+  z-index: 99998;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: cookieBannerSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cookieBannerSlideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.cookie-banner-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 580px;
+  background: #FFFDF9;
+  border: 1.5px solid #E6DEC8;
+  border-radius: 18px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28), 0 2px 10px rgba(46, 56, 37, 0.1);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.cookie-banner-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cookie-banner-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.cookie-banner-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cookie-banner-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #1F271B;
+}
+
+.cookie-banner-pill {
+  background: #E8F0E4;
+  color: #2D521E;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #C9DCBE;
+  text-transform: uppercase;
+}
+
+.cookie-banner-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #4F5E48;
+}
+
+.cookie-banner-link {
+  color: #2E5A1C;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cookie-banner-link:hover {
+  color: #18330E;
+}
+
+.cookie-customizer-panel {
+  background: #F8F5EC;
+  border: 1px solid #E4DCC8;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: cookieFade 0.2s ease;
+}
+
+@keyframes cookieFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cookie-option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #E0D7C1;
+}
+
+.cookie-option-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.cookie-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cookie-option-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #263121;
+}
+
+.cookie-option-desc {
+  font-size: 0.74rem;
+  color: #677560;
+  line-height: 1.35;
+}
+
+.cookie-required-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #65745E;
+  background: #EAE3D2;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.cookie-toggle-label {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.cookie-toggle-label input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cookie-toggle-slider {
+  position: absolute;
+  inset: 0;
+  background-color: #CBD5E1;
+  border-radius: 20px;
+  transition: 0.2s;
+}
+
+.cookie-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.cookie-toggle-label input:checked + .cookie-toggle-slider {
+  background-color: #2E5A1C;
+}
+
+.cookie-toggle-label input:checked + .cookie-toggle-slider:before {
+  transform: translateX(16px);
+}
+
+.cookie-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cookie-btn {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+}
+
+.cookie-btn-primary {
+  background: #2E3825;
+  color: #FFF7E8;
+}
+
+.cookie-btn-primary:hover {
+  background: #1B2216;
+}
+
+.cookie-btn-secondary {
+  background: #EAE4D4;
+  color: #2E3825;
+}
+
+.cookie-btn-secondary:hover {
+  background: #DDD5C2;
+}
+
+.cookie-btn-outline {
+  background: transparent;
+  color: #4F5E48;
+  border: 1px solid #D2C8B0;
+}
+
+.cookie-btn-outline:hover {
+  background: #F4EFE2;
+  color: #1F271B;
+}
+
+@media (max-width: 600px) {
+  .cookie-banner-wrapper {
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+  }
+  .cookie-banner-card {
+    padding: 14px 16px;
+  }
+  .cookie-banner-actions {
+    width: 100%;
+  }
+  .cookie-btn {
+    flex: 1;
+    text-align: center;
+    padding: 9px 10px;
+  }
+}

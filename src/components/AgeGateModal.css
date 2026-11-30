@@ -1,0 +1,399 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   18+ AGE GATE & COMMUNITY RULES MODAL (TastyTeasy Design System)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.age-gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(18, 24, 16, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: ageGateFadeIn 0.25s ease-out;
+}
+
+@keyframes ageGateFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.age-gate-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  background: #FFFDF9;
+  border: 1.5px solid #E6DEC8;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38), 0 4px 16px rgba(46, 56, 37, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ageGateSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ageGateSlideUp {
+  from {
+    transform: translateY(24px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Modal Header */
+.age-gate-header {
+  background: linear-gradient(135deg, #2E3825 0%, #1F271B 100%);
+  color: #FFF7E8;
+  padding: 20px 24px 18px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 2px solid #3E4B33;
+}
+
+.age-gate-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.age-gate-pill-badge {
+  background: #8B1E2E;
+  color: #FFFFFF;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.age-gate-legal-badge {
+  background: rgba(255, 255, 255, 0.14);
+  color: #E2ECD8;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.age-gate-title {
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #FFF7E8;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.age-gate-subtitle {
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.82rem;
+  color: #C6D4BD;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.age-gate-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFF7E8;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.age-gate-close-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: rotate(90deg);
+}
+
+/* Modal Body */
+.age-gate-body {
+  padding: 18px 24px 14px;
+  overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+.age-gate-callout {
+  background: #FFF3CD;
+  border: 1px solid #FFE69C;
+  color: #664D03;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.age-gate-callout-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.age-gate-rules-heading {
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-size: 1.05rem;
+  color: #2E3825;
+  margin: 0 0 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.age-gate-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.age-rule-item {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.age-rule-item:hover {
+  border-color: #2E3825;
+}
+
+.age-rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 8px;
+}
+
+.age-rule-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.age-rule-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.age-rule-title {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1F271B;
+}
+
+.age-rule-citation {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: #E8EFE3;
+  color: #2A481E;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.age-rule-desc {
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.8rem;
+  color: #57654F;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.age-rule-desc strong {
+  color: #222B1B;
+}
+
+/* Checkbox Confirmation */
+.age-gate-confirm-box {
+  background: #F4F1E8;
+  border: 1.5px solid #DED7C4;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  margin-top: 10px;
+  user-select: none;
+}
+
+.age-gate-checkbox {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  accent-color: #2E3825;
+  cursor: pointer;
+}
+
+.age-gate-confirm-text {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.81rem;
+  color: #1F271B;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/* Modal Footer Actions */
+.age-gate-footer {
+  padding: 14px 24px 18px;
+  background: #FAF7F0;
+  border-top: 1px solid #EBE4D2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.age-gate-btn-primary {
+  background: #2E3825;
+  color: #FFF7E8;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.18s ease;
+  box-shadow: 0 4px 14px rgba(46, 56, 37, 0.24);
+}
+
+.age-gate-btn-primary:hover:not(:disabled) {
+  background: #3D4A32;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(46, 56, 37, 0.3);
+}
+
+.age-gate-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.age-gate-btn-secondary {
+  background: transparent;
+  color: #721623;
+  border: 1px solid #E8CAD0;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.age-gate-btn-secondary:hover {
+  background: #FDF1F3;
+  border-color: #8B1E2E;
+}
+
+/* Access Denied View */
+.age-gate-denied {
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.age-gate-denied-icon {
+  width: 64px;
+  height: 64px;
+  background: #F8E5E8;
+  color: #8B1E2E;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin-bottom: 16px;
+  border: 2px solid #E8CAD0;
+}
+
+.age-gate-denied-title {
+  font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+  font-size: 1.45rem;
+  color: #8B1E2E;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.age-gate-denied-desc {
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.88rem;
+  color: #57654F;
+  line-height: 1.5;
+  margin: 0 0 20px;
+  max-width: 420px;
+}
+
+.age-gate-denied-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.age-gate-denied-actions button {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .age-gate-modal {
+    max-height: 94vh;
+    border-radius: 18px;
+  }
+  .age-gate-header {
+    padding: 16px 18px;
+  }
+  .age-gate-body {
+    padding: 14px 18px;
+  }
+  .age-gate-footer {
+    padding: 12px 18px 16px;
+  }
+  .age-rule-citation {
+    font-size: 0.6rem;
+  }
+}
