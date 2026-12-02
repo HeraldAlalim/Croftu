@@ -160,6 +160,7 @@ if configured_origins:
 elif IS_VERCEL:
     vercel_hosts = [
         os.getenv('VERCEL_PROJECT_PRODUCTION_URL', '').strip(),
+        os.getenv('VERCEL_BRANCH_URL', '').strip(),
         os.getenv('VERCEL_URL', '').strip(),
     ]
     allowed_origins = [f'https://{host}' for host in dict.fromkeys(h for h in vercel_hosts if h)]

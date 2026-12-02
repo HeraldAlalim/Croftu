@@ -21,6 +21,7 @@ users on different replicas can't see each other; move QUEUE/ROOMS to Redis for 
 import asyncio
 import itertools
 import json
+import os
 import time
 import uuid
 from typing import Dict, List, Optional, Set
@@ -317,9 +318,20 @@ HTTP_PEER_TTL_SECONDS = 25.0
 def _get_db():
     try:
         from api_service.account_review import database_connection
+        from api_service.db_adapter import SQLiteConnectionWrapper, init_sqlite_db
     except ImportError:
         from account_review import database_connection
-    return database_connection()
+        from db_adapter import SQLiteConnectionWrapper, init_sqlite_db
+
+    try:
+        return database_connection()
+    except RuntimeError:
+        import sqlite3
+        from pathlib import Path
+        fallback_path = Path("/tmp/connect_fallback.sqlite" if os.getenv("VERCEL", "").strip() == "1" else "database/local_dev.sqlite")
+        fallback_path.parent.mkdir(parents=True, exist_ok=True)
+        init_sqlite_db(fallback_path)
+        return SQLiteConnectionWrapper(sqlite3.connect(str(fallback_path), timeout=10))
 
 
 def _ensure_http_tables(conn) -> None:

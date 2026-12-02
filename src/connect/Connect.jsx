@@ -62,7 +62,13 @@ export default function Connect() {
   const socketRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const reconnectAttemptsRef = useRef(0);
-  const transportRef = useRef('ws'); // 'ws' | 'http'
+  const transportRef = useRef(
+    typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.vercel.app') &&
+      !import.meta.env.VITE_CONNECT_WS_URL
+      ? 'http'
+      : 'ws',
+  ); // 'ws' | 'http'
   const httpPeerIdRef = useRef('');
   const httpPollTimerRef = useRef(null);
   const lastPollTsRef = useRef(0);
@@ -272,7 +278,7 @@ export default function Connect() {
       if (socketRef.current === ws) socketRef.current = null;
       if (searchingRef.current) {
         reconnectAttemptsRef.current += 1;
-        if (reconnectAttemptsRef.current >= 2) {
+        if (reconnectAttemptsRef.current >= 1) {
           startHttpPolling();
           return;
         }
