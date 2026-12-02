@@ -615,7 +615,7 @@ export default function Connect() {
               <div className="proximity-box">
                 <div className="zip-input-group">
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#2E3825', marginBottom: 4 }}>
-                    Match by ZIP Code (Optional, Numbers Only)
+                    Match by ZIP Code (Optional)
                   </label>
                   <input
                     type="text"
@@ -631,7 +631,7 @@ export default function Connect() {
                   <span className="zip-hint">
                     {zipCode.trim()
                       ? `Searching specifically for peers in ZIP code ${zipCode.trim()}.`
-                      : 'Leave blank to connect with anyone around you.'}
+                      : 'Input this so we can find a random person around you.'}
                   </span>
                 </div>
               </div>
