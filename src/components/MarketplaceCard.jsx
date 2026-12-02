@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, MessageSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -67,7 +67,6 @@ export default function MarketplaceCard({
   const [showCommentsModal, setShowCommentsModal] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [newCommentText, setNewCommentText] = useState('');
-  const [guestCommentName, setGuestCommentName] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   // Toggle Like handler

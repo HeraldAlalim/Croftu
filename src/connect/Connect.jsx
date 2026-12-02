@@ -41,7 +41,6 @@ export default function Connect() {
   }, []);
 
   const [userAlias, setUserAlias] = useState(() => getRandomPseudonym());
-  const [useProximity, setUseProximity] = useState(false);
   const [queueTime, setQueueTime] = useState(0);
 
   // Active peer & chat state (real name and location always hidden)

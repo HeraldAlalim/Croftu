@@ -14,11 +14,11 @@ import './SharedItemCard.css';
  * }
  */
 export default function SharedItemCard({ item, isSelf, onPreviewItem }) {
+  const navigate = useNavigate();
+
   if (!item) return null;
 
   const categoryThemeClass = `theme-${item.category?.toLowerCase() || 'food'}`;
-
-  const navigate = useNavigate();
 
   const handleCardClick = (e) => {
     e.stopPropagation();
