@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS = {
   // Staff PIN Protection (Optional Security)
   pinEnabled: false,            // Enable/disable 4-to-6 digit security PIN
   staffPin: '',
-  protectedPages: ['monitoring', 'analytics', 'pos-staff', 'discount'], // Page & feature keys guarded by PIN
+  protectedPages: ['monitoring', 'analytics', 'pos-staff', 'discount', 'catalog-add'], // Page & feature keys guarded by PIN
   
   // Operational Preferences
   operatingMode: 'OPEN',        // 'OPEN' | 'BUSY' | 'PAUSED'

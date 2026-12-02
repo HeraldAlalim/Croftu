@@ -16,6 +16,7 @@ const PIN_PROTECTABLE_FEATURES = [
   { key: 'inventory', label: 'Inventory' },
   { key: 'analytics', label: 'Analytics' },
   { key: 'shop', label: 'Shop Catalog' },
+  { key: 'catalog-add', label: 'Quick Add Catalog Item (+ in Staff POS)' },
   { key: 'settings', label: 'Settings' },
   { key: 'discount', label: 'Discount Verification (20% PWD/Senior)' },
 ];

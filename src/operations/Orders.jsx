@@ -1,14 +1,24 @@
 import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useOperations } from '../context/OperationsContext';
+import { useShopSettings } from '../context/ShopSettingsContext';
 import DiscountVerificationModal from './DiscountVerificationModal';
 import OrderMediaModal from '../components/OrderMediaModal';
+import StaffPinPromptModal from '../components/StaffPinPromptModal';
 import TransactionTracker from '../components/TransactionTracker';
 import { formatCurrency, mediaUrl } from '../utils/formatting';
 import '../components/DashboardShell.css';
 
+const SUBCATEGORY_CATEGORY_MAP = {
+  Breakfast: 'Food', Lunch: 'Food', Dinner: 'Food', Snack: 'Food', Beverage: 'Food', Appetizer: 'Food', 'Group Share': 'Food',
+  Soap: 'Product', Bag: 'Product', Apparel: 'Product', Snacks: 'Product', Accessories: 'Product', 'Home & Living': 'Product',
+  'Gym & Fitness': 'Services', Studio: 'Services', 'Spa and Salon': 'Services', 'Online Coaching': 'Services', 'Room Rentals': 'Services', Staycation: 'Services', 'Event Planning': 'Services', Maintenance: 'Services',
+};
+
 export default function Orders() {
-  const { user, accounts = [] } = useAuth();
+  const { user, accounts = [], saveOffering } = useAuth();
+  const { isPageLocked, unlockPageWithPin } = useShopSettings();
   const {
     orders = [],
     reservations = [],
@@ -31,6 +41,9 @@ export default function Orders() {
   const [message, setMessage] = useState('');
   const [selectedOrderForMedia, setSelectedOrderForMedia] = useState(null);
   const [previewTrackingOrder, setPreviewTrackingOrder] = useState(null);
+  const [quickAddTarget, setQuickAddTarget] = useState(null);
+  const [pendingQuickAddSection, setPendingQuickAddSection] = useState(null);
+  const [quickAddForm, setQuickAddForm] = useState({ name: '', category: 'Food', subcategory: 'Lunch', price: '' });
   const subtotal = useMemo(() => cart.reduce((t, i) => t + (Number.parseFloat(i.price) || 0) * (i.quantity || 1), 0), [cart]);
   const discountAmount = discount ? subtotal * (discount.rate ?? 0.2) : 0;
   const total = Math.max(0, subtotal - discountAmount);
@@ -92,6 +105,42 @@ export default function Orders() {
   const visibleSections = selectedSection === 'All'
     ? sections
     : sections.filter(([label]) => label === selectedSection);
+  const openQuickAdd = (sectionLabel) => {
+    const inferredCat = SUBCATEGORY_CATEGORY_MAP[sectionLabel] || 'Food';
+    const nextForm = {
+      name: '',
+      category: inferredCat,
+      subcategory: sectionLabel || 'General',
+      price: '',
+    };
+    if (isPageLocked('catalog-add')) {
+      setPendingQuickAddSection(nextForm);
+      return;
+    }
+    setQuickAddForm(nextForm);
+    setQuickAddTarget(sectionLabel || 'Catalog');
+  };
+
+  const handleSaveQuickAdd = (e) => {
+    e.preventDefault();
+    if (!quickAddForm.name.trim() || quickAddForm.price === '' || Number(quickAddForm.price) < 0) return;
+    if (saveOffering) {
+      saveOffering({
+        id: crypto.randomUUID(),
+        name: quickAddForm.name.trim(),
+        category: quickAddForm.category,
+        type: quickAddForm.category,
+        subcategory: quickAddForm.subcategory.trim() || 'General',
+        serviceType: quickAddForm.subcategory.trim() || 'General',
+        price: Number(quickAddForm.price),
+        stock_number: 10,
+        active: true,
+      });
+    }
+    setQuickAddTarget(null);
+    setMessage(`Success: Added "${quickAddForm.name.trim()}" to ${quickAddForm.subcategory}.`);
+  };
+
   const shopEmail = shop?.email || user?.email;
   const shopOrders = (Array.isArray(orders) ? orders : []).filter((o) => o && o.shopId === shopEmail);
   const shopReservations = (reservations || []).filter((r) => r && r.shopId === shopEmail);
@@ -112,7 +161,19 @@ export default function Orders() {
       <div className="dp-pos-layout">
         {/* Catalog organized by section */}
         <section className="dp-panel">
-          <h2 className="dp-panel-title">Catalog</h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+            <h2 className="dp-panel-title" style={{ margin: 0 }}>Catalog</h2>
+            <button
+              type="button"
+              className="dp-btn dp-btn-secondary"
+              style={{ padding: '5px 10px', fontSize: '0.76rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              onClick={() => openQuickAdd(selectedSection !== 'All' ? selectedSection : 'Lunch')}
+              title="Add new catalog item"
+            >
+              <Plus size={14} strokeWidth={2.4} />
+              <span>Add</span>
+            </button>
+          </div>
           {sections.length > 1 && (
             <div className="dp-tabs" style={{ marginBottom: 14 }}>
               {['All', ...sections.map(([label]) => label)].map((label) => (
@@ -139,9 +200,21 @@ export default function Orders() {
                     <h3 style={{ margin: 0, fontSize: '0.86rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ds-green, #2E3825)' }}>
                       {sectionLabel}
                     </h3>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--ds-ink-faint, #57654F)' }}>
-                      {sectionItems.length}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--ds-ink-faint, #57654F)' }}>
+                        {sectionItems.length}
+                      </span>
+                      <button
+                        type="button"
+                        className="dp-btn dp-btn-secondary"
+                        style={{ padding: '3px 7px', borderRadius: 9999, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                        onClick={() => openQuickAdd(sectionLabel)}
+                        aria-label={`Add item to ${sectionLabel}`}
+                        title={`Add item to ${sectionLabel}`}
+                      >
+                        <Plus size={13} strokeWidth={2.4} />
+                      </button>
+                    </div>
                   </div>
                   <div className="dp-pos-item-grid">
                     {sectionItems.map((item) => (
@@ -390,6 +463,100 @@ export default function Orders() {
           initialOrderId={previewTrackingOrder}
           onClose={() => setPreviewTrackingOrder(null)}
         />
+      )}
+
+      {pendingQuickAddSection && (
+        <StaffPinPromptModal
+          isOpen={true}
+          title="Staff PIN Required to Add Item"
+          description="Adding items to the POS catalog requires the 4–6 digit Staff PIN."
+          onVerify={(pin) => {
+            const ok = unlockPageWithPin('catalog-add', pin);
+            if (ok) {
+              setQuickAddForm(pendingQuickAddSection);
+              setQuickAddTarget(pendingQuickAddSection.subcategory || 'Catalog');
+              setPendingQuickAddSection(null);
+            }
+            return ok;
+          }}
+          onCancel={() => setPendingQuickAddSection(null)}
+        />
+      )}
+
+      {quickAddTarget && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 1100, background: 'rgba(28,34,24,.45)', display: 'grid', placeItems: 'center', padding: 20 }}
+          role="presentation"
+          onClick={() => setQuickAddTarget(null)}
+        >
+          <form
+            className="dp-panel"
+            style={{ width: 'min(420px, 100%)', display: 'grid', gap: 12 }}
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSaveQuickAdd}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, color: 'var(--ds-green)', fontFamily: 'var(--ds-font-serif)' }}>
+                Add Item — {quickAddForm.subcategory}
+              </h3>
+              <button type="button" className="dp-btn dp-btn-secondary" style={{ padding: '4px 10px' }} onClick={() => setQuickAddTarget(null)}>
+                ×
+              </button>
+            </div>
+            <label className="dp-field">
+              <span>Item Name</span>
+              <input
+                value={quickAddForm.name}
+                onChange={(e) => setQuickAddForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="Enter item name"
+                required
+                autoFocus
+              />
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <label className="dp-field">
+                <span>Category</span>
+                <select
+                  value={quickAddForm.category}
+                  onChange={(e) => setQuickAddForm((f) => ({ ...f, category: e.target.value }))}
+                >
+                  <option value="Food">Food</option>
+                  <option value="Product">Product</option>
+                  <option value="Services">Services</option>
+                </select>
+              </label>
+              <label className="dp-field">
+                <span>Section</span>
+                <input
+                  value={quickAddForm.subcategory}
+                  onChange={(e) => setQuickAddForm((f) => ({ ...f, subcategory: e.target.value }))}
+                  required
+                />
+              </label>
+            </div>
+            <label className="dp-field">
+              <span>Price (₱)</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                value={quickAddForm.price}
+                onChange={(e) => setQuickAddForm((f) => ({ ...f, price: e.target.value }))}
+                placeholder="0.00"
+                required
+              />
+            </label>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+              <button type="button" className="dp-btn dp-btn-secondary" onClick={() => setQuickAddTarget(null)}>
+                Cancel
+              </button>
+              <button type="submit" className="dp-btn dp-btn-primary">
+                Add to Catalog
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </section>
   );
