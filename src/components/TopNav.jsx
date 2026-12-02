@@ -83,9 +83,17 @@ export default function TopNav({
     <header className="top-nav" role="banner">
       <div className="top-nav-inner">
         {/* ─── Brand ─────────────────────────────────────── */}
-        <NavLink to="/" className="top-nav-brand" aria-label="TastyTeasy home">
-          <span className="top-nav-brand-dot" aria-hidden="true">✦</span>
-          <span className="top-nav-brand-text">TastyTeasy</span>
+        <NavLink to="/" className="top-nav-brand" aria-label="Home">
+          <img
+            src="/image/logo.png"
+            alt="Logo"
+            className="top-nav-brand-logo"
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/favicon.svg')) {
+                e.currentTarget.src = '/favicon.svg';
+              }
+            }}
+          />
         </NavLink>
 
         {/* ─── Desktop nav links ──────────────────────────── */}

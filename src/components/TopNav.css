@@ -37,6 +37,14 @@
   margin-right: 24px;
 }
 
+.top-nav-brand-logo {
+  height: 32px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
+}
+
 .top-nav-brand-dot {
   font-size: 1.1rem;
   color: var(--color-food, #94460A);

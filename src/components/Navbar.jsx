@@ -30,9 +30,17 @@ export default function Navbar() {
     <header className={`site-header ${isMenuOpen ? 'menu-open' : ''}`}>
       <div className="navbar-inner">
         {/* Brand / Logo */}
-        <Link to="/" className="navbar-brand">
-          <span className="brand-dot"><span className="ui-icon ui-icon-star" aria-hidden="true" /></span>
-          <span className="brand-text">TastyTeasy</span>
+        <Link to="/" className="navbar-brand" aria-label="Home">
+          <img
+            src="/image/logo.png"
+            alt="Logo"
+            style={{ height: 30, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'block' }}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/favicon.svg')) {
+                e.currentTarget.src = '/favicon.svg';
+              }
+            }}
+          />
         </Link>
 
         <button type="button" className="nav-menu-toggle" onClick={() => setIsMenuOpen((open) => !open)} aria-expanded={isMenuOpen} aria-controls="primary-navigation" aria-label="Toggle navigation menu">
