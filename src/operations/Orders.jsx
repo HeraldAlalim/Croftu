@@ -43,7 +43,7 @@ export default function Orders() {
   const [previewTrackingOrder, setPreviewTrackingOrder] = useState(null);
   const [quickAddTarget, setQuickAddTarget] = useState(null);
   const [pendingQuickAddSection, setPendingQuickAddSection] = useState(null);
-  const [quickAddForm, setQuickAddForm] = useState({ name: '', category: 'Food', subcategory: 'Lunch', price: '' });
+  const [quickAddForm, setQuickAddForm] = useState({ name: '', category: 'Food', subcategory: 'Lunch', price: '', image: '' });
   const subtotal = useMemo(() => cart.reduce((t, i) => t + (Number.parseFloat(i.price) || 0) * (i.quantity || 1), 0), [cart]);
   const discountAmount = discount ? subtotal * (discount.rate ?? 0.2) : 0;
   const total = Math.max(0, subtotal - discountAmount);
@@ -112,6 +112,7 @@ export default function Orders() {
       category: inferredCat,
       subcategory: sectionLabel || 'General',
       price: '',
+      image: '',
     };
     if (isPageLocked('catalog-add')) {
       setPendingQuickAddSection(nextForm);
@@ -119,6 +120,18 @@ export default function Orders() {
     }
     setQuickAddForm(nextForm);
     setQuickAddTarget(sectionLabel || 'Catalog');
+  };
+
+  const handleQuickAddImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setQuickAddForm((f) => ({ ...f, image: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveQuickAdd = (e) => {
@@ -133,6 +146,8 @@ export default function Orders() {
         subcategory: quickAddForm.subcategory.trim() || 'General',
         serviceType: quickAddForm.subcategory.trim() || 'General',
         price: Number(quickAddForm.price),
+        image: quickAddForm.image || '',
+        images: quickAddForm.image ? [quickAddForm.image] : [],
         stock_number: 10,
         active: true,
       });
@@ -547,6 +562,31 @@ export default function Orders() {
                 required
               />
             </label>
+            <div className="dp-field">
+              <span>Item Image (optional)</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleQuickAddImage}
+              />
+              {quickAddForm.image && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
+                  <img
+                    src={quickAddForm.image}
+                    alt="Preview"
+                    style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--ds-border, #d8dfd2)' }}
+                  />
+                  <button
+                    type="button"
+                    className="dp-btn dp-btn-secondary"
+                    style={{ padding: '4px 10px', fontSize: '0.78rem' }}
+                    onClick={() => setQuickAddForm((f) => ({ ...f, image: '' }))}
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
               <button type="button" className="dp-btn dp-btn-secondary" onClick={() => setQuickAddTarget(null)}>
                 Cancel
