@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BipolarRating from './BipolarRating';
+import { calculateUserMilestone } from '../utils/userMilestones';
 import { getLocationByZip } from '../utils/location';
 import './FeedCard.css';
 
