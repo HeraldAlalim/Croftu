@@ -5,6 +5,7 @@ import io
 import logging
 import os
 import re
+import socket
 import time
 import uuid
 from collections import defaultdict
@@ -62,8 +63,11 @@ MAX_UPLOAD_BYTES = int(os.getenv('MAX_UPLOAD_BYTES', str(5 * 1024 * 1024)))
 GENERAL_API_RATE_LIMIT = int(os.getenv('GENERAL_API_RATE_LIMIT', '60'))
 REQUEST_AUDIT_LOGGING = os.getenv('REQUEST_AUDIT_LOGGING', 'false').strip().lower()
 IS_PRODUCTION = os.getenv('APP_ENV', '').strip().lower() == 'production'
-# The anonymous chat router stays unmounted unless explicitly enabled (feature is paused).
-CONNECT_ENABLED = os.getenv('CONNECT_ENABLED', 'false').strip().lower() == 'true'
+# Enable Connect automatically on Vercel (uses HTTP polling fallback since Vercel lacks WebSockets).
+CONNECT_ENABLED = os.getenv(
+    'CONNECT_ENABLED',
+    'true' if os.getenv('VERCEL', '').strip() == '1' else 'false',
+).strip().lower() == 'true'
 logger = logging.getLogger(__name__)
 if GENERAL_API_RATE_LIMIT < 1:
     raise RuntimeError('GENERAL_API_RATE_LIMIT must be a positive integer.')
@@ -163,6 +167,17 @@ elif IS_PRODUCTION:
     allowed_origins = []
 else:
     allowed_origins = ['http://localhost:5173', 'http://127.0.0.1:5173']
+
+if not IS_PRODUCTION:
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith('127.'):
+                lan_origin = f'http://{ip}:5173'
+                if lan_origin not in allowed_origins:
+                    allowed_origins.append(lan_origin)
+    except OSError:
+        pass
 if '*' in allowed_origins:
     raise RuntimeError('CORS_ORIGINS must list explicit origins when credentialed requests are enabled.')
 for origin in allowed_origins:

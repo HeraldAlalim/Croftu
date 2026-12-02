@@ -25,7 +25,7 @@ import time
 import uuid
 from typing import Dict, List, Optional, Set
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Body, Query, WebSocket, WebSocketDisconnect
 
 router = APIRouter(prefix="/api/connect", tags=["connect"])
 
@@ -306,3 +306,298 @@ async def connect_ws_endpoint(websocket: WebSocket):
         _remove_from_queue(websocket)
         await _leave_room(websocket)
         SOCKETS.pop(websocket, None)
+
+
+# ---------------------------------------------------------------------------
+# HTTP Polling Fallback (for serverless hosts like Vercel without WebSockets)
+# ---------------------------------------------------------------------------
+HTTP_PEER_TTL_SECONDS = 25.0
+
+
+def _get_db():
+    try:
+        from api_service.account_review import database_connection
+    except ImportError:
+        from account_review import database_connection
+    return database_connection()
+
+
+def _ensure_http_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS connect_peers (
+               peer_id TEXT PRIMARY KEY,
+               alias TEXT NOT NULL,
+               zip_code TEXT NOT NULL DEFAULT '',
+               status TEXT NOT NULL DEFAULT 'queued',
+               room_id TEXT,
+               partner_id TEXT,
+               partner_alias TEXT,
+               match_notified INTEGER NOT NULL DEFAULT 0,
+               avoid_ids TEXT NOT NULL DEFAULT '[]',
+               enqueued_at DOUBLE PRECISION NOT NULL,
+               last_seen_at DOUBLE PRECISION NOT NULL
+           )"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS connect_messages (
+               msg_id TEXT PRIMARY KEY,
+               room_id TEXT NOT NULL,
+               sender_id TEXT NOT NULL,
+               sender_alias TEXT NOT NULL,
+               text TEXT NOT NULL DEFAULT '',
+               shared_item TEXT,
+               created_at DOUBLE PRECISION NOT NULL
+           )"""
+    )
+
+
+def _prune_stale_http_peers(conn, now: float) -> None:
+    cutoff = now - HTTP_PEER_TTL_SECONDS
+    stale = conn.execute(
+        "SELECT peer_id, partner_id, status FROM connect_peers WHERE last_seen_at < %s",
+        (cutoff,),
+    ).fetchall()
+    for row in stale:
+        if row.get("status") == "matched" and row.get("partner_id"):
+            conn.execute(
+                "UPDATE connect_peers SET status = 'peer_left', partner_id = NULL, partner_alias = NULL WHERE peer_id = %s AND status = 'matched'",
+                (row["partner_id"],),
+            )
+    conn.execute("DELETE FROM connect_peers WHERE last_seen_at < %s", (cutoff,))
+    conn.execute("DELETE FROM connect_messages WHERE created_at < %s", (now - 3600.0,))
+
+
+def _try_http_match(conn, peer_id: str, now: float) -> Optional[Dict]:
+    me = conn.execute("SELECT * FROM connect_peers WHERE peer_id = %s", (peer_id,)).fetchone()
+    if not me:
+        return None
+    if me["status"] == "matched":
+        return {
+            "event": "match:found",
+            "roomId": me["room_id"],
+            "selfId": me["peer_id"],
+            "peerId": me["partner_id"],
+            "peerAlias": me["partner_alias"],
+            "selfAlias": me["alias"],
+            "matchType": "local" if me["zip_code"] else "global",
+        }
+    if me["status"] != "queued":
+        return None
+
+    try:
+        my_avoid = set(json.loads(me.get("avoid_ids") or "[]"))
+    except Exception:
+        my_avoid = set()
+
+    candidates = conn.execute(
+        "SELECT * FROM connect_peers WHERE status = 'queued' AND peer_id != %s ORDER BY enqueued_at ASC",
+        (peer_id,),
+    ).fetchall()
+
+    for cand in candidates:
+        cid = cand["peer_id"]
+        if cid in my_avoid:
+            continue
+        try:
+            cand_avoid = set(json.loads(cand.get("avoid_ids") or "[]"))
+        except Exception:
+            cand_avoid = set()
+        if peer_id in cand_avoid:
+            continue
+
+        zip_a = _zip_code(me.get("zip_code", ""))
+        zip_b = _zip_code(cand.get("zip_code", ""))
+        local_ok = bool(zip_a and zip_b and (zip_a == zip_b or (len(zip_a) >= 3 and len(zip_b) >= 3 and zip_a[:3] == zip_b[:3])))
+        a_open = not zip_a or (now - float(me["enqueued_at"])) >= LOCAL_WAIT_SECONDS
+        b_open = not zip_b or (now - float(cand["enqueued_at"])) >= LOCAL_WAIT_SECONDS
+
+        if not (local_ok or (a_open and b_open)):
+            continue
+
+        room_id = f"room-{uuid.uuid4().hex[:12]}"
+        match_type = "local" if local_ok else "global"
+        conn.execute(
+            "UPDATE connect_peers SET status = 'matched', room_id = %s, partner_id = %s, partner_alias = %s, match_notified = 0 WHERE peer_id = %s",
+            (room_id, cid, cand["alias"], peer_id),
+        )
+        conn.execute(
+            "UPDATE connect_peers SET status = 'matched', room_id = %s, partner_id = %s, partner_alias = %s, match_notified = 0 WHERE peer_id = %s",
+            (room_id, peer_id, me["alias"], cid),
+        )
+        return {
+            "event": "match:found",
+            "roomId": room_id,
+            "selfId": peer_id,
+            "peerId": cid,
+            "peerAlias": cand["alias"],
+            "selfAlias": me["alias"],
+            "matchType": match_type,
+        }
+    return None
+
+
+@router.post("/http/join")
+def http_join_queue(payload: Dict = Body(default={})):
+    now = time.time()
+    peer_id = str(payload.get("peerId") or "").strip() or uuid.uuid4().hex[:10]
+    alias = _next_alias(str(payload.get("alias") or ""))
+    zip_code = _zip_code(str(payload.get("zipCode") or ""))
+
+    with _get_db() as conn:
+        _ensure_http_tables(conn)
+        _prune_stale_http_peers(conn, now)
+
+        existing = conn.execute("SELECT * FROM connect_peers WHERE peer_id = %s", (peer_id,)).fetchone()
+        avoid_list: List[str] = []
+        if existing:
+            try:
+                avoid_list = json.loads(existing.get("avoid_ids") or "[]")
+            except Exception:
+                avoid_list = []
+            if existing.get("status") == "matched" and existing.get("partner_id"):
+                old_partner = existing["partner_id"]
+                if old_partner not in avoid_list:
+                    avoid_list.append(old_partner)
+                conn.execute(
+                    "UPDATE connect_peers SET status = 'peer_left', partner_id = NULL, partner_alias = NULL WHERE peer_id = %s AND status = 'matched'",
+                    (old_partner,),
+                )
+            conn.execute(
+                """UPDATE connect_peers
+                      SET alias = %s, zip_code = %s, status = 'queued', room_id = NULL,
+                          partner_id = NULL, partner_alias = NULL, match_notified = 0, avoid_ids = %s,
+                          enqueued_at = %s, last_seen_at = %s
+                    WHERE peer_id = %s""",
+                (alias, zip_code, json.dumps(avoid_list[-20:]), now, now, peer_id),
+            )
+        else:
+            conn.execute(
+                """INSERT INTO connect_peers
+                       (peer_id, alias, zip_code, status, avoid_ids, enqueued_at, last_seen_at)
+                   VALUES (%s, %s, %s, 'queued', %s, %s, %s)""",
+                (peer_id, alias, zip_code, json.dumps([]), now, now),
+            )
+
+        match = _try_http_match(conn, peer_id, now)
+        if match:
+            conn.execute("UPDATE connect_peers SET match_notified = 1 WHERE peer_id = %s", (peer_id,))
+        conn.commit()
+        if match:
+            return {"peerId": peer_id, "events": [match]}
+        return {"peerId": peer_id, "events": [{"event": "match:searching", "selfAlias": alias}]}
+
+
+@router.get("/http/poll")
+def http_poll(peerId: str = Query(...), after: float = Query(0.0)):
+    now = time.time()
+    with _get_db() as conn:
+        _ensure_http_tables(conn)
+        _prune_stale_http_peers(conn, now)
+
+        me = conn.execute("SELECT * FROM connect_peers WHERE peer_id = %s", (peerId,)).fetchone()
+        if not me:
+            conn.commit()
+            return {"events": []}
+
+        conn.execute("UPDATE connect_peers SET last_seen_at = %s WHERE peer_id = %s", (now, peerId))
+        events: List[Dict] = []
+
+        if me["status"] == "queued":
+            match = _try_http_match(conn, peerId, now)
+            if match:
+                conn.execute("UPDATE connect_peers SET match_notified = 1 WHERE peer_id = %s", (peerId,))
+                events.append(match)
+        elif me["status"] == "matched" and me.get("room_id"):
+            if not me.get("match_notified"):
+                events.append({
+                    "event": "match:found",
+                    "roomId": me["room_id"],
+                    "selfId": me["peer_id"],
+                    "peerId": me["partner_id"],
+                    "peerAlias": me["partner_alias"],
+                    "selfAlias": me["alias"],
+                    "matchType": "local" if me.get("zip_code") else "global",
+                })
+                conn.execute("UPDATE connect_peers SET match_notified = 1 WHERE peer_id = %s", (peerId,))
+            rows = conn.execute(
+                """SELECT msg_id, sender_id, sender_alias, text, shared_item, created_at
+                     FROM connect_messages
+                    WHERE room_id = %s AND sender_id != %s AND created_at > %s
+                    ORDER BY created_at ASC""",
+                (me["room_id"], peerId, after),
+            ).fetchall()
+            for r in rows:
+                shared = None
+                if r.get("shared_item"):
+                    try:
+                        shared = json.loads(r["shared_item"])
+                    except Exception:
+                        shared = None
+                events.append({
+                    "event": "chat:message",
+                    "id": r["msg_id"],
+                    "text": r["text"],
+                    "sharedItem": shared,
+                    "senderId": r["sender_id"],
+                    "senderAlias": r["sender_alias"],
+                    "timestamp": float(r["created_at"]),
+                })
+        elif me["status"] == "peer_left":
+            events.append({"event": "peer:disconnected"})
+            conn.execute("UPDATE connect_peers SET status = 'idle' WHERE peer_id = %s", (peerId,))
+
+        conn.commit()
+        return {"events": events, "serverTime": now}
+
+
+@router.post("/http/send")
+def http_send_message(payload: Dict = Body(...)):
+    now = time.time()
+    peer_id = str(payload.get("peerId") or "").strip()
+    text = str(payload.get("text") or "")[:MAX_TEXT_LENGTH]
+    shared = payload.get("sharedItem")
+    if not peer_id or (not text.strip() and not shared):
+        return {"ok": False}
+
+    with _get_db() as conn:
+        _ensure_http_tables(conn)
+        me = conn.execute("SELECT * FROM connect_peers WHERE peer_id = %s", (peer_id,)).fetchone()
+        if not me or me["status"] != "matched" or not me.get("room_id"):
+            return {"ok": False}
+        msg_id = str(payload.get("id") or uuid.uuid4().hex[:10])
+        conn.execute(
+            """INSERT INTO connect_messages
+                   (msg_id, room_id, sender_id, sender_alias, text, shared_item, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+            (
+                msg_id,
+                me["room_id"],
+                peer_id,
+                me["alias"],
+                text,
+                json.dumps(shared) if isinstance(shared, dict) else None,
+                now,
+            ),
+        )
+        conn.execute("UPDATE connect_peers SET last_seen_at = %s WHERE peer_id = %s", (now, peer_id))
+        conn.commit()
+        return {"ok": True, "id": msg_id, "timestamp": now}
+
+
+@router.post("/http/cancel")
+def http_cancel(payload: Dict = Body(default={})):
+    peer_id = str(payload.get("peerId") or "").strip()
+    if not peer_id:
+        return {"ok": True}
+    with _get_db() as conn:
+        _ensure_http_tables(conn)
+        me = conn.execute("SELECT * FROM connect_peers WHERE peer_id = %s", (peer_id,)).fetchone()
+        if me:
+            if me.get("status") == "matched" and me.get("partner_id"):
+                conn.execute(
+                    "UPDATE connect_peers SET status = 'peer_left', partner_id = NULL, partner_alias = NULL WHERE peer_id = %s AND status = 'matched'",
+                    (me["partner_id"],),
+                )
+            conn.execute("DELETE FROM connect_peers WHERE peer_id = %s", (peer_id,))
+        conn.commit()
+    return {"ok": True}

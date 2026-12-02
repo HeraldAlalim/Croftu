@@ -49,20 +49,18 @@
   pointer-events: none;
 }
 
+@keyframes category-slide-fade {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
 .category-slide-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transform: scale(1.03);
-  transition: opacity 1.4s ease-in-out, transform 4.5s ease-out;
-}
-
-.category-slide-img.is-visible {
-  opacity: 1;
-  transform: scale(1.08);
+  animation: category-slide-fade 0.9s ease-out;
 }
 
 .category-slide-scrim {

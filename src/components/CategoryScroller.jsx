@@ -48,6 +48,7 @@ export default function CategoryScroller({
           const isActive = activeCategory.toLowerCase() === cat.toLowerCase();
           const pool = imagesByCategory[cat.toLowerCase()] || imagesByCategory.all || [];
           const activeSlideIdx = pool.length > 0 ? (tick + idx) % pool.length : 0;
+          const activeSrc = pool[activeSlideIdx];
 
           return (
             <button
@@ -56,17 +57,16 @@ export default function CategoryScroller({
               className={`category-pill-card ${isBento ? `bento-slot-${idx}` : ''} ${isActive ? 'active' : ''}`}
               onClick={() => onSelectCategory && onSelectCategory(cat)}
             >
-              {pool.length > 0 && (
+              {activeSrc && (
                 <div className="category-slide-stack" aria-hidden="true">
-                  {pool.map((src, sIdx) => (
-                    <img
-                      key={src}
-                      src={src}
-                      alt=""
-                      className={`category-slide-img ${sIdx === activeSlideIdx ? 'is-visible' : ''}`}
-                      loading="lazy"
-                    />
-                  ))}
+                  <img
+                    key={activeSrc}
+                    src={activeSrc}
+                    alt=""
+                    className="category-slide-img is-visible"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="category-slide-scrim" />
                 </div>
               )}

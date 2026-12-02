@@ -213,7 +213,13 @@ export default function Food() {
   }, [accounts]);
 
   const allFoodItems = useMemo(() => {
-    return [...communityListings, ...DEFAULT_FOOD_ITEMS, ...ownerOfferings];
+    const merged = [...communityListings, ...DEFAULT_FOOD_ITEMS, ...ownerOfferings];
+    const seen = new Set();
+    return merged.filter((item) => {
+      if (!item?.id || seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
   }, [communityListings, ownerOfferings]);
 
   const filteredItems = useMemo(() => {

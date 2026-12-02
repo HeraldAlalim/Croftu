@@ -8,8 +8,10 @@ const createMessageId = (prefix = 'msg') =>
 
 const nowLabel = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-// Same-origin WebSocket endpoint (proxied to the API service by Vite in dev / nginx in prod).
+// Same-origin WebSocket endpoint (or external WebSocket server via VITE_CONNECT_WS_URL for Vercel).
 const buildSocketUrl = () => {
+  const custom = import.meta.env.VITE_CONNECT_WS_URL?.trim();
+  if (custom) return custom;
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/api/connect/ws`;
 };
@@ -59,6 +61,13 @@ export default function Connect() {
 
   const socketRef = useRef(null);
   const reconnectTimerRef = useRef(null);
+  const reconnectAttemptsRef = useRef(0);
+  const transportRef = useRef('ws'); // 'ws' | 'http'
+  const httpPeerIdRef = useRef('');
+  const httpPollTimerRef = useRef(null);
+  const lastPollTsRef = useRef(0);
+  const activeSessionRef = useRef(false);
+  const [wsUnsupportedNotice, setWsUnsupportedNotice] = useState(false);
   const searchingRef = useRef(false);
   const zipRef = useRef('');
   const aliasRef = useRef('');
@@ -78,6 +87,33 @@ export default function Connect() {
   }, [matchState]);
 
   const sendEvent = useCallback((payload) => {
+    if (transportRef.current === 'http') {
+      const peerId = httpPeerIdRef.current;
+      if (!peerId) return false;
+      if (payload.event === 'chat:message') {
+        fetch('/api/connect/http/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            peerId,
+            id: payload.id,
+            text: payload.text || '',
+            sharedItem: payload.sharedItem || null,
+          }),
+        }).catch(() => {});
+        return true;
+      }
+      if (payload.event === 'match:cancel') {
+        fetch('/api/connect/http/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ peerId }),
+        }).catch(() => {});
+        return true;
+      }
+      return true;
+    }
+
     const ws = socketRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(payload));
@@ -143,8 +179,69 @@ export default function Connect() {
 
   const openSocketRef = useRef(null);
 
-  // Opens (or re-opens) the WebSocket. While searching it reconnects until a peer is found.
+  const stopHttpPolling = useCallback(() => {
+    if (httpPollTimerRef.current) {
+      clearInterval(httpPollTimerRef.current);
+      httpPollTimerRef.current = null;
+    }
+  }, []);
+
+  const startHttpPolling = useCallback(async () => {
+    transportRef.current = 'http';
+    stopHttpPolling();
+    setWsUnsupportedNotice(false);
+    setServerOnline(true);
+
+    try {
+      const res = await fetch('/api/connect/http/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          peerId: httpPeerIdRef.current || undefined,
+          zipCode: zipRef.current,
+          alias: aliasRef.current,
+        }),
+      });
+      if (!res.ok) throw new Error('HTTP join failed');
+      const data = await res.json();
+      if (data.peerId) httpPeerIdRef.current = data.peerId;
+      for (const ev of data.events || []) {
+        handleServerMessage(JSON.stringify(ev));
+      }
+    } catch {
+      setServerOnline(false);
+      setWsUnsupportedNotice(true);
+      return;
+    }
+
+    httpPollTimerRef.current = setInterval(async () => {
+      if (!activeSessionRef.current || !httpPeerIdRef.current) return;
+      try {
+        const res = await fetch(
+          `/api/connect/http/poll?peerId=${encodeURIComponent(httpPeerIdRef.current)}&after=${lastPollTsRef.current}`,
+        );
+        if (!res.ok) return;
+        setServerOnline(true);
+        const data = await res.json();
+        for (const ev of data.events || []) {
+          if (ev.timestamp && ev.timestamp > lastPollTsRef.current) {
+            lastPollTsRef.current = ev.timestamp;
+          }
+          handleServerMessage(JSON.stringify(ev));
+        }
+      } catch {
+        setServerOnline(false);
+      }
+    }, 1200);
+  }, [handleServerMessage, stopHttpPolling]);
+
+  // Opens (or re-opens) the WebSocket; automatically falls back to HTTP polling if WebSockets are unsupported (e.g. Vercel).
   const openSocket = useCallback(() => {
+    if (transportRef.current === 'http') {
+      startHttpPolling();
+      return;
+    }
+
     if (socketRef.current) {
       if (socketRef.current.readyState === WebSocket.OPEN) {
         if (searchingRef.current) joinQueue();
@@ -159,15 +256,14 @@ export default function Connect() {
     try {
       ws = new WebSocket(buildSocketUrl());
     } catch {
-      setServerOnline(false);
-      if (searchingRef.current) {
-        reconnectTimerRef.current = setTimeout(() => openSocketRef.current?.(), RECONNECT_DELAY_MS);
-      }
+      startHttpPolling();
       return;
     }
     socketRef.current = ws;
 
     ws.onopen = () => {
+      reconnectAttemptsRef.current = 0;
+      setWsUnsupportedNotice(false);
       setServerOnline(true);
       if (searchingRef.current) joinQueue();
     };
@@ -175,14 +271,19 @@ export default function Connect() {
     ws.onclose = () => {
       if (socketRef.current === ws) socketRef.current = null;
       if (searchingRef.current) {
+        reconnectAttemptsRef.current += 1;
+        if (reconnectAttemptsRef.current >= 2) {
+          startHttpPolling();
+          return;
+        }
         setServerOnline(false);
         reconnectTimerRef.current = setTimeout(() => openSocketRef.current?.(), RECONNECT_DELAY_MS);
       }
     };
     ws.onerror = () => {
-      /* onclose handles retry */
+      /* onclose handles retry / HTTP fallback */
     };
-  }, [handleServerMessage, joinQueue]);
+  }, [handleServerMessage, joinQueue, startHttpPolling]);
 
   useEffect(() => {
     openSocketRef.current = openSocket;
@@ -197,11 +298,21 @@ export default function Connect() {
     return () => clearInterval(pingInterval);
   }, [matchState, sendEvent]);
 
-  // Close the socket when leaving the page
+  // Close the socket / stop HTTP polling when leaving the page
   useEffect(() => {
     return () => {
+      activeSessionRef.current = false;
       searchingRef.current = false;
       clearTimeout(reconnectTimerRef.current);
+      stopHttpPolling();
+      if (transportRef.current === 'http' && httpPeerIdRef.current) {
+        fetch('/api/connect/http/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ peerId: httpPeerIdRef.current }),
+          keepalive: true,
+        }).catch(() => {});
+      }
       const ws = socketRef.current;
       if (ws) {
         ws.onclose = null;
@@ -209,7 +320,7 @@ export default function Connect() {
         socketRef.current = null;
       }
     };
-  }, []);
+  }, [stopHttpPolling]);
 
   const handleRandomizeAlias = () => {
     setUserAlias(getRandomPseudonym());
@@ -218,12 +329,19 @@ export default function Connect() {
   const startMatchmaking = () => {
     zipRef.current = zipCode.trim();
     aliasRef.current = userAlias.trim() || getRandomPseudonym();
+    activeSessionRef.current = true;
     searchingRef.current = true;
+    lastPollTsRef.current = 0;
     setQueueTime(0);
     setMessages([]);
     setCurrentPeer(null);
     setPeerLeft(false);
     setMatchState('SEARCHING');
+
+    if (transportRef.current === 'http') {
+      startHttpPolling();
+      return;
+    }
 
     const ws = socketRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
@@ -234,8 +352,10 @@ export default function Connect() {
   };
 
   const handleCancelSearch = () => {
+    activeSessionRef.current = false;
     searchingRef.current = false;
     clearTimeout(reconnectTimerRef.current);
+    stopHttpPolling();
     sendEvent({ event: 'match:cancel' });
     setMatchState('IDLE');
   };
@@ -411,7 +531,9 @@ export default function Connect() {
               {matchState === 'SEARCHING'
                 ? serverOnline
                   ? 'Waiting for another literary soul to turn the page with you. Keep this window open as we are scanning the library for a match.'
-                  : 'Reconnecting to the server... we will keep trying until someone is found.'
+                  : wsUnsupportedNotice
+                    ? 'Unable to connect to the live WebSocket server. Vercel serverless hosting does not support WebSockets—use localhost or set VITE_CONNECT_WS_URL to a WebSocket-enabled backend.'
+                    : 'Reconnecting to the server... we will keep trying until someone is found.'
                 : 'Discover reading buddies down the street or around you. You will appear as a Ghost Reader'}
             </p>
 
