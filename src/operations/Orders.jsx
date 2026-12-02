@@ -23,6 +23,7 @@ export default function Orders() {
   const items = (shop?.shop?.offerings || []).filter((i) => i.active !== false);
 
   const [cart, setCart] = useState([]);
+  const [selectedSection, setSelectedSection] = useState('All');
   const [notes, setNotes] = useState('');
   const [cashReceived, setCashReceived] = useState('');
   const [discount, setDiscount] = useState(null);
@@ -78,6 +79,19 @@ export default function Orders() {
     }
   };
 
+  const sections = useMemo(() => {
+    const groups = new Map();
+    for (const item of items) {
+      const label = item.subcategory || item.category || item.type || 'Other';
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(item);
+    }
+    return Array.from(groups.entries());
+  }, [items]);
+
+  const visibleSections = selectedSection === 'All'
+    ? sections
+    : sections.filter(([label]) => label === selectedSection);
   const shopEmail = shop?.email || user?.email;
   const shopOrders = (Array.isArray(orders) ? orders : []).filter((o) => o && o.shopId === shopEmail);
   const shopReservations = (reservations || []).filter((r) => r && r.shopId === shopEmail);
@@ -96,22 +110,55 @@ export default function Orders() {
 
       {/* ── POS layout ── */}
       <div className="dp-pos-layout">
-        {/* Select here */}
+        {/* Catalog organized by section */}
         <section className="dp-panel">
-          <h2 className="dp-panel-title">Select here</h2>
-          <div className="dp-pos-item-grid">
-            {items.map((item) => (
-              <button className="dp-pos-item-card" type="button" key={item.id} onClick={() => addItem(item)}>
-                <span className="dp-pos-item-thumb">
-                  {item.image ? <img src={mediaUrl(item.image)} alt="" /> : (item.name || 'P').charAt(0).toUpperCase()}
-                </span>
-                <strong>{item.name}</strong>
-                <small>{item.subcategory || item.category || item.type || 'Offering'}</small>
-                <b>{formatCurrency(item.price)}</b>
-              </button>
-            ))}
-            {!items.length && <p className="dp-muted">No active listings available yet.</p>}
-          </div>
+          <h2 className="dp-panel-title">Catalog</h2>
+          {sections.length > 1 && (
+            <div className="dp-tabs" style={{ marginBottom: 14 }}>
+              {['All', ...sections.map(([label]) => label)].map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`dp-btn dp-btn-sm${selectedSection === label ? ' dp-btn-active' : ' dp-btn-secondary'}`}
+                  style={{ padding: '6px 12px', fontSize: '0.76rem' }}
+                  onClick={() => setSelectedSection(label)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!items.length ? (
+            <p className="dp-muted">No active listings available yet.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              {visibleSections.map(([sectionLabel, sectionItems]) => (
+                <div key={sectionLabel}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, paddingBottom: 4, borderBottom: '1px solid rgba(46, 56, 37, 0.1)' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.86rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ds-green, #2E3825)' }}>
+                      {sectionLabel}
+                    </h3>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--ds-ink-faint, #57654F)' }}>
+                      {sectionItems.length}
+                    </span>
+                  </div>
+                  <div className="dp-pos-item-grid">
+                    {sectionItems.map((item) => (
+                      <button className="dp-pos-item-card" type="button" key={item.id} onClick={() => addItem(item)}>
+                        <span className="dp-pos-item-thumb">
+                          {item.image ? <img src={mediaUrl(item.image)} alt="" /> : (item.name || 'P').charAt(0).toUpperCase()}
+                        </span>
+                        <strong>{item.name}</strong>
+                        <small>{item.category || item.type || sectionLabel}</small>
+                        <b>{formatCurrency(item.price)}</b>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Sale panel */}
