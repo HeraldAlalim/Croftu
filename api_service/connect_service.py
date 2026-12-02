@@ -28,6 +28,11 @@ from typing import Dict, List, Optional, Set
 
 from fastapi import APIRouter, Body, Query, WebSocket, WebSocketDisconnect
 
+try:
+    from api_service.field_crypto import decrypt_field, encrypt_field
+except ImportError:
+    from field_crypto import decrypt_field, encrypt_field
+
 router = APIRouter(prefix="/api/connect", tags=["connect"])
 
 LOCAL_WAIT_SECONDS = 1.5
@@ -60,8 +65,9 @@ _ticker_task: Optional[asyncio.Task] = None
 
 
 def _next_alias(custom_alias: str = "") -> str:
-    if custom_alias and custom_alias.strip():
-        return custom_alias.strip()[:40]
+    cleaned = str(custom_alias or "").replace("<", "").replace(">", "").strip()
+    if cleaned:
+        return cleaned[:40]
     return random.choice(PSEUDONYMS)
 
 
@@ -73,7 +79,7 @@ async def _send(ws: WebSocket, payload: Dict) -> None:
 
 
 def _zip_code(raw: str) -> str:
-    return str(raw or "").strip()
+    return str(raw or "").replace("<", "").replace(">", "").strip()[:16]
 
 
 def _compatible(a: Dict, b: Dict, now: float) -> bool:
@@ -451,7 +457,7 @@ def _try_http_match(conn, peer_id: str, now: float) -> Optional[Dict]:
 @router.post("/http/join")
 def http_join_queue(payload: Dict = Body(default={})):
     now = time.time()
-    peer_id = str(payload.get("peerId") or "").strip() or uuid.uuid4().hex[:10]
+    peer_id = str(payload.get("peerId") or "").strip()[:64] or uuid.uuid4().hex
     alias = _next_alias(str(payload.get("alias") or ""))
     zip_code = _zip_code(str(payload.get("zipCode") or ""))
 
@@ -466,6 +472,8 @@ def http_join_queue(payload: Dict = Body(default={})):
                 avoid_list = json.loads(existing.get("avoid_ids") or "[]")
             except Exception:
                 avoid_list = []
+            if existing.get("room_id"):
+                conn.execute("DELETE FROM connect_messages WHERE room_id = %s", (existing["room_id"],))
             if existing.get("status") == "matched" and existing.get("partner_id"):
                 old_partner = existing["partner_id"]
                 if old_partner not in avoid_list:
@@ -539,16 +547,21 @@ def http_poll(peerId: str = Query(...), after: float = Query(0.0)):
                 (me["room_id"], peerId, after),
             ).fetchall()
             for r in rows:
+                room_id = me["room_id"]
+                decrypted_text = decrypt_field(r["text"], f"connect:{room_id}:text")
+                if decrypted_text is None:
+                    decrypted_text = ""
                 shared = None
                 if r.get("shared_item"):
                     try:
-                        shared = json.loads(r["shared_item"])
+                        decrypted_shared = decrypt_field(r["shared_item"], f"connect:{room_id}:shared")
+                        shared = json.loads(decrypted_shared) if decrypted_shared else None
                     except Exception:
                         shared = None
                 events.append({
                     "event": "chat:message",
                     "id": r["msg_id"],
-                    "text": r["text"],
+                    "text": decrypted_text,
                     "sharedItem": shared,
                     "senderId": r["sender_id"],
                     "senderAlias": r["sender_alias"],
@@ -577,17 +590,20 @@ def http_send_message(payload: Dict = Body(...)):
         if not me or me["status"] != "matched" or not me.get("room_id"):
             return {"ok": False}
         msg_id = str(payload.get("id") or uuid.uuid4().hex[:10])
+        room_id = me["room_id"]
+        enc_text = encrypt_field(text, f"connect:{room_id}:text") if text else ""
+        enc_shared = encrypt_field(json.dumps(shared), f"connect:{room_id}:shared") if isinstance(shared, dict) else None
         conn.execute(
             """INSERT INTO connect_messages
                    (msg_id, room_id, sender_id, sender_alias, text, shared_item, created_at)
                VALUES (%s, %s, %s, %s, %s, %s, %s)""",
             (
                 msg_id,
-                me["room_id"],
+                room_id,
                 peer_id,
                 me["alias"],
-                text,
-                json.dumps(shared) if isinstance(shared, dict) else None,
+                enc_text,
+                enc_shared,
                 now,
             ),
         )
@@ -605,6 +621,8 @@ def http_cancel(payload: Dict = Body(default={})):
         _ensure_http_tables(conn)
         me = conn.execute("SELECT * FROM connect_peers WHERE peer_id = %s", (peer_id,)).fetchone()
         if me:
+            if me.get("room_id"):
+                conn.execute("DELETE FROM connect_messages WHERE room_id = %s", (me["room_id"],))
             if me.get("status") == "matched" and me.get("partner_id"):
                 conn.execute(
                     "UPDATE connect_peers SET status = 'peer_left', partner_id = NULL, partner_alias = NULL WHERE peer_id = %s AND status = 'matched'",

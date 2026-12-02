@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BipolarRating from './BipolarRating';
-import { calculateUserMilestone } from '../utils/userMilestones';
 import { getLocationByZip } from '../utils/location';
 import './FeedCard.css';
 
@@ -38,13 +37,6 @@ function useRelativeTime(rawTimestamp) {
   return label;
 }
 
-/* ─── Account tenure as short string ─── */
-function useTenureLabel(joinedAt) {
-  if (!joinedAt) return null;
-  const { durationFormatted } = calculateUserMilestone(joinedAt);
-  return durationFormatted || null;
-}
-
 /* ─── AI-crafted create-account prompt lines ─── */
 const AUTH_NUDGE_LINES = [
   'Every voice shapes the story. Create an account to join the conversation.',
@@ -71,7 +63,7 @@ function LocationIcon({ className }) {
 
 export default function FeedCard({
   post,
-  postNumber,
+  postNumber: _postNumber,
   currentUser,
   isLiked = false,
   isSaved = false,
@@ -80,7 +72,7 @@ export default function FeedCard({
   onAddComment,
   onAddReply,
   onLikeComment,
-  onToggleRatingPrivacy,
+  onToggleRatingPrivacy: _onToggleRatingPrivacy,
   onRemovePost,
   onImageClick,
   onUserClick,
@@ -163,7 +155,6 @@ export default function FeedCard({
 
   const initial = avatar || username.charAt(0).toUpperCase();
   const locationName = getLocationByZip(zipCode);
-  const isAuthor = !currentUser || currentUser.username === username || currentUser.name === username;
   const isLoggedIn = Boolean(currentUser);
   const isModerator = currentUser?.role === 'Dev';
   const requestAuth = (mode) => navigate(`/${mode}`, {

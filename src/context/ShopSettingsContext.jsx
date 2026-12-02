@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { hashPin, isHashedPin, verifyPinHash } from '../utils/pinCrypto';
 
 const ShopSettingsContext = createContext(null);
 const SETTINGS_STORAGE_KEY = 'minimal_site_shop_settings';
@@ -24,7 +25,14 @@ const DEFAULT_SETTINGS = {
 function readStorage(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    if (!raw) return fallback;
+    const parsed = { ...fallback, ...JSON.parse(raw) };
+    // Auto-migrate legacy plaintext staffPin to salted SHA-256 hash
+    if (parsed.staffPin && !isHashedPin(parsed.staffPin)) {
+      parsed.staffPin = hashPin(parsed.staffPin);
+      localStorage.setItem(key, JSON.stringify(parsed));
+    }
+    return parsed;
   } catch {
     return fallback;
   }
@@ -74,19 +82,19 @@ export function ShopSettingsProvider({ children }) {
     });
   }, []);
 
-  // Set new PIN (validates 4 to 6 numeric digits)
+  // Set new PIN (validates 4 to 6 numeric digits, stores salted SHA-256 hash)
   const setStaffPin = useCallback((newPin) => {
     const cleaned = String(newPin || '').trim();
     if (!/^\d{4,6}$/.test(cleaned)) {
       return { error: 'PIN must be between 4 and 6 numeric digits.' };
     }
-    updateSettings({ staffPin: cleaned });
+    updateSettings({ staffPin: hashPin(cleaned) });
     return { success: true };
   }, [updateSettings]);
 
   // Check if a PIN input matches the active staffPin
   const verifyPin = useCallback((inputPin) => {
-    return String(inputPin || '').trim() === String(settings.staffPin).trim();
+    return verifyPinHash(inputPin, settings.staffPin);
   }, [settings.staffPin]);
 
   // Check if a page requires PIN and whether it's currently unlocked

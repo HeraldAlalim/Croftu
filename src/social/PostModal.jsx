@@ -36,11 +36,6 @@ export default function PostModal({ isOpen, onClose, onAddPost, currentUser }) {
     }
   };
 
-  const useSampleImage = () => {
-    // High quality Philippine adobo image fallback matching mock
-    setImage('https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80');
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!image) {

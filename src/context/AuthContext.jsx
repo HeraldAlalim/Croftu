@@ -34,10 +34,6 @@ function normalizeAccount(account) {
   };
 }
 
-function createOwnerApplication() {
-  return { proofImages: [], socialLinks: [], startDateComment: '', rejectionReason: '' };
-}
-
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [accounts, setAccounts] = useState([]);

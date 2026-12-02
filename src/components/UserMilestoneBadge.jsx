@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { calculateUserMilestone, MILESTONE_TIERS } from '../utils/userMilestones';
 import './UserMilestoneBadge.css';
 
@@ -15,12 +14,9 @@ export default function UserMilestoneBadge({
   size = 'md',
   showProgress = false,
   showDetails = false,
-  showTooltip = true,
-  interactive = true,
   customTierKey = null,
   className = '',
 }) {
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
 
   // Calculate dynamic rank details
   const milestone = calculateUserMilestone(registrationDate);

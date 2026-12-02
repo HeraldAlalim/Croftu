@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
 import BipolarRating from '../components/BipolarRating';
-import UserMilestoneBadge from '../components/UserMilestoneBadge';
 import { mediaUrl } from '../utils/formatting';
 import { saveUploadedImage, validateImageFile } from '../utils/imageDb';
 import { accountRequest } from '../utils/accountApi';
@@ -537,7 +536,7 @@ export default function UserProfile({ isOwnerView = false }) {
     setAuthSuccess('');
     const normalizedUsername = signupUsername.trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9._-]{1,78}[a-z0-9]$/.test(normalizedUsername)) {
-      setAuthError('Username must be 3â€“80 characters, start and end with a letter or number, and use only letters, numbers, dots, underscores, or hyphens.');
+      setAuthError('Username must be 3–80 characters, start and end with a letter or number, and use only letters, numbers, dots, underscores, or hyphens.');
       return;
     }
     if (signupPassword.length < 8) {
@@ -762,7 +761,6 @@ export default function UserProfile({ isOwnerView = false }) {
     user?.verification?.status === 'Approved'
   );
   const hasCustomAvatar = typeof user.avatar === 'string' && (user.avatar.startsWith('data:') || user.avatar.startsWith('http') || user.profilePhoto);
-  const effectiveJoinDate = user.joinedAt || user.createdAt || '2025-08-15';
 
   return (
     <div className="book-app-page profile-tab-page">
