@@ -32,7 +32,7 @@ export default function Navbar() {
         {/* Brand / Logo */}
         <Link to="/" className="navbar-brand" aria-label="Home">
           <img
-            src="/image/logo.png"
+            src="/image/logo.svg"
             alt="Logo"
             style={{ height: 30, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'block' }}
             onError={(e) => {

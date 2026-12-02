@@ -85,7 +85,7 @@ export default function TopNav({
         {/* ─── Brand ─────────────────────────────────────── */}
         <NavLink to="/" className="top-nav-brand" aria-label="Home">
           <img
-            src="/image/logo.png"
+            src="/image/logo.svg"
             alt="Logo"
             className="top-nav-brand-logo"
             onError={(e) => {

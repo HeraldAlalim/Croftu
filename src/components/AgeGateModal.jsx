@@ -11,7 +11,7 @@ export default function AgeGateModal() {
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isDenied, setIsDenied] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(false);
-  const [logoSrc, setLogoSrc] = useState('/image/logo.png');
+  const [logoSrc, setLogoSrc] = useState('/image/logo.svg');
 
   useEffect(() => {
     try {
