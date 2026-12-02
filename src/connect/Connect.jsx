@@ -176,7 +176,7 @@ export default function Connect() {
         {
           id: createMessageId('left-sys'),
           isSystem: true,
-          text: 'The other person has left the chat. Press Skip to find someone new.',
+          text: 'The other person ended the chat.',
           timestamp: nowLabel(),
         },
       ]);
@@ -372,6 +372,18 @@ export default function Connect() {
     startMatchmaking();
   };
 
+  const handleEndChat = () => {
+    activeSessionRef.current = false;
+    searchingRef.current = false;
+    clearTimeout(reconnectTimerRef.current);
+    stopHttpPolling();
+    sendEvent({ event: transportRef.current === 'http' ? 'match:cancel' : 'chat:leave' });
+    setCurrentPeer(null);
+    setMessages([]);
+    setPeerLeft(false);
+    setMatchState('IDLE');
+  };
+
   const handleSendMessage = (e) => {
     e?.preventDefault();
     const text = inputText.trim();
@@ -386,7 +398,7 @@ export default function Connect() {
         {
           id: createMessageId('sys-warn'),
           isSystem: true,
-          text: 'âš ï¸ Message Blocked: Sexual content and solicitations are strictly prohibited under Philippine Safe Spaces Act (RA 11313) and platform rules.',
+          text: 'Message Blocked: Sexual content and solicitations are strictly prohibited under Philippine Safe Spaces Act (RA 11313) and platform rules.',
         },
       ]);
       return;
@@ -434,7 +446,7 @@ export default function Connect() {
       category: 'Food',
       shopName: "Grandma's Heritage Kitchen",
       title: 'Crispy Pork Belly',
-      price: 'â‚±800',
+      price: '₱800',
       description: 'Slow-roasted crispy pork belly with spiced dipping vinegar.',
       highlights: ['Crispy Crackling', 'Grandma Kitchen'],
       isVerified: true,
@@ -445,7 +457,7 @@ export default function Connect() {
       category: 'Food',
       shopName: "Grandma's Heritage Kitchen",
       title: 'Traditional Adobo',
-      price: 'â‚±800',
+      price: '₱800',
       description: 'Authentic heirloom braised pork in soy-vinegar marinade.',
       highlights: ['Heritage Recipe', 'Savory & Rich'],
       isVerified: true,
@@ -456,7 +468,7 @@ export default function Connect() {
       category: 'Product',
       shopName: 'Artisan Herbal Care',
       title: 'Organic Goat Milk Soap',
-      price: 'â‚±800',
+      price: '₱800',
       description: 'All-natural handcrafted herbal soap nourishing for sensitive skin.',
       highlights: ['Artisan Crafted', 'Zero Chemicals'],
       isVerified: true,
@@ -467,7 +479,7 @@ export default function Connect() {
       category: 'Services',
       shopName: 'Pottery & Crafts Studio',
       title: 'Handmade Pottery Workshop',
-      price: 'â‚±800',
+      price: '₱800',
       description: '2-hour beginner friendly ceramic wheel throwing and glazing.',
       highlights: ['Includes Clay', 'Take Home Piece'],
       isVerified: true,
@@ -500,8 +512,17 @@ export default function Connect() {
             <button
               type="button"
               className="btn-header-danger"
+              onClick={handleEndChat}
+              title="End conversation and return to lobby"
+              style={{ background: '#475569' }}
+            >
+              End
+            </button>
+            <button
+              type="button"
+              className="btn-header-danger"
               onClick={handleSkipToNext}
-              title="End conversation and skip"
+              title="End conversation and skip to next person"
             >
               Skip
             </button>
@@ -621,37 +642,32 @@ export default function Connect() {
             <div className="connect-rules-card">
               <div className="connect-rules-card-header">
                 <h3 className="connect-rules-card-title">
-                  <span>ðŸ›¡ï¸</span> Chapter House Rules & Philippine Law
+                  Chapter House Rules & Philippine Law
                 </h3>
-                <span className="connect-ph-law-tag">18+ Only â€¢ Enforced</span>
+                <span className="connect-ph-law-tag">18+ Only · Enforced</span>
               </div>
               <div className="connect-rules-list">
                 <div className="connect-rule-pill-row">
-                  <span className="connect-rule-pill-icon">ðŸš«</span>
                   <div>
                     <strong>No Sexual or NSFW Content (RA 11313 Safe Spaces Act):</strong> Zero tolerance for sexual advances, lewd messages, or adult content. Offenders face instant bans and reporting.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
-                  <span className="connect-rule-pill-icon">ðŸ²</span>
                   <div>
                     <strong>Food, Products & Services Welcomed:</strong> You are fully welcome to discuss culinary favorites, share book recommendations, and exchange directory items with your peer.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
-                  <span className="connect-rule-pill-icon">ðŸ›ï¸</span>
                   <div>
                     <strong>Fair Trade & Anti-Scam (RA 7394 & RA 8792):</strong> Commercial discussions must be authentic and lawful. Counterfeits, scams, and deceptive solicitations are strictly forbidden.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
-                  <span className="connect-rule-pill-icon">ðŸ›¡ï¸</span>
                   <div>
                     <strong>Data Privacy & Anti-Doxxing (RA 10173):</strong> Protect your identity. Never exchange personal phone numbers, social media, or GCash/bank account details.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
-                  <span className="connect-rule-pill-icon">âš–ï¸</span>
                   <div>
                     <strong>No Cyber-Bullying or Defamation (RA 10175):</strong> Harassment, threats, and cyber-libel are illegal under Philippine cybercrime laws.
                   </div>
@@ -666,7 +682,7 @@ export default function Connect() {
                   className="btn-open-rules-full"
                   onClick={() => window.dispatchEvent(new CustomEvent('open_rules_modal'))}
                 >
-                  View Full Legal Terms â†—
+                  View Full Legal Terms ↗
                 </button>
               </div>
             </div>
@@ -693,9 +709,8 @@ export default function Connect() {
           {/* Safety & Compliance Sticky Banner */}
           <div className="connect-chat-safety-bar">
             <div className="connect-chat-safety-text">
-              <span>ðŸ”’</span>
               <span>
-                <strong>18+ Safe Chat:</strong> Food, Products & Services welcomed â€¢ No sexual content â€¢ RA 11313 & RA 10175 apply
+                <strong>18+ Safe Chat:</strong> Food, Products &amp; Services welcomed · No sexual content · RA 11313 &amp; RA 10175 apply
               </span>
             </div>
             <button
@@ -761,7 +776,7 @@ export default function Connect() {
 
             <input
               type="text"
-              placeholder={peerLeft ? 'This person has left the chat' : 'Type your message...'}
+              placeholder={peerLeft ? 'This person ended the chat' : 'Type your message...'}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="chat-text-input"
@@ -830,8 +845,8 @@ export default function Connect() {
                       </span>
                       <strong className="picker-title">{item.title}</strong>
                       <span className="picker-price">
-                        <img src="/Icons/peso.svg" alt="â‚±" style={{ width: 16, height: 18, verticalAlign: 'middle', marginRight: 3 }} />
-                        {String(item.price).replace(/â‚±/g, '')}
+                        <img src="/Icons/peso.svg" alt="₱" style={{ width: 16, height: 18, verticalAlign: 'middle', marginRight: 3 }} />
+                        {String(item.price).replace(/₱/g, '')}
                       </span>
                     </div>
                     <button
@@ -936,8 +951,8 @@ export default function Connect() {
                   {previewItem.category}
                 </span>
                 <strong style={{ fontSize: '1.05rem', color: '#2E3825' }}>
-                  <img src="/Icons/peso.svg" alt="â‚±" style={{ width: 16, height: 18, verticalAlign: 'middle', marginRight: 3 }} />
-                  {String(previewItem.price).replace(/â‚±/g, '')}
+                  <img src="/Icons/peso.svg" alt="₱" style={{ width: 16, height: 18, verticalAlign: 'middle', marginRight: 3 }} />
+                  {String(previewItem.price).replace(/₱/g, '')}
                 </strong>
               </div>
 
@@ -1053,7 +1068,7 @@ function SharedItemCard({ item, isSelf, onPreview }) {
 
       <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px dashed #E5DEC9', fontSize: '0.72rem', fontWeight: 700, color: '#2E3825', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span>Quick Preview Details (Stay in Chat)</span>
-        <img src="/Icons/NortheastArrrow.svg" alt="â†—" style={{ width: 18, height: 18, verticalAlign: 'middle', marginLeft: 4 }} />
+        <img src="/Icons/NortheastArrrow.svg" alt="↗" style={{ width: 18, height: 18, verticalAlign: 'middle', marginLeft: 4 }} />
       </div>
     </div>
   );

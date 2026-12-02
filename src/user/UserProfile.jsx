@@ -15,7 +15,7 @@ const DEFAULT_SAVED_ITEMS = import.meta.env.DEV ? [
     category: 'Food',
     theme: 'food',
     title: 'Crispy Pork Belly',
-    price: 'â‚±800',
+    price: '₱800',
     image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&auto=format&fit=crop&q=80',
     shop: "Grandma's Kitchen",
     status: 'In Stock',
@@ -25,7 +25,7 @@ const DEFAULT_SAVED_ITEMS = import.meta.env.DEV ? [
     category: 'Product',
     theme: 'product',
     title: 'Beaded Pearl Necklace',
-    price: 'â‚±800',
+    price: '₱800',
     image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
     shop: 'Artisan Crafts',
     status: 'Limited Quantity',
@@ -35,7 +35,7 @@ const DEFAULT_SAVED_ITEMS = import.meta.env.DEV ? [
     category: 'Services',
     theme: 'services',
     title: 'Acoustic Sound Studio',
-    price: 'â‚±800',
+    price: '₱800',
     image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&auto=format&fit=crop&q=80',
     shop: 'Discovery Studio',
     status: 'Available Today',
@@ -1365,7 +1365,7 @@ export default function UserProfile({ isOwnerView = false }) {
                               disabled={exportLoading}
                               title="Download complete JSON archive of all your personal records"
                             >
-                              {exportLoading ? 'Generating Export...' : 'ðŸ“¥ Export My Data (JSON)'}
+                              {exportLoading ? 'Generating Export...' : 'Export My Data (JSON)'}
                             </button>
 
                             <button
@@ -1378,7 +1378,7 @@ export default function UserProfile({ isOwnerView = false }) {
                               }}
                               title="Submit formal request for permanent account erasure"
                             >
-                              ðŸ—‘ï¸ Request Account Erasure
+                               Request Account Erasure
                             </button>
 
                             <button
@@ -1386,7 +1386,7 @@ export default function UserProfile({ isOwnerView = false }) {
                               className="profile-edit-toggle-btn"
                               onClick={() => window.dispatchEvent(new CustomEvent('open_cookie_consent_modal'))}
                             >
-                              ðŸª Cookie Preferences
+                              Cookie Preferences
                             </button>
 
                             <button
@@ -1394,7 +1394,7 @@ export default function UserProfile({ isOwnerView = false }) {
                               className="profile-edit-toggle-btn"
                               onClick={() => window.dispatchEvent(new CustomEvent('open_privacy_modal'))}
                             >
-                              ðŸ“œ View Privacy Policy
+                              View Privacy Policy
                             </button>
                           </div>
                         </div>
@@ -1660,7 +1660,7 @@ export default function UserProfile({ isOwnerView = false }) {
                   type="password"
                   value={currentPasswordInput}
                   onChange={(e) => setCurrentPasswordInput(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="········"
                   className="profile-modal-input"
                   required
                 />
@@ -1672,7 +1672,7 @@ export default function UserProfile({ isOwnerView = false }) {
                   type="password"
                   value={newPasswordInput}
                   onChange={(e) => setNewPasswordInput(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="········"
                   className="profile-modal-input"
                   required
                 />
@@ -1684,7 +1684,7 @@ export default function UserProfile({ isOwnerView = false }) {
                   type="password"
                   value={confirmPasswordInput}
                   onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="········"
                   className="profile-modal-input"
                   required
                 />
@@ -1799,7 +1799,7 @@ export default function UserProfile({ isOwnerView = false }) {
                     type="password"
                     value={mfaDisablePassword}
                     onChange={(e) => setMfaDisablePassword(e.target.value)}
-                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                    placeholder="········"
                     className="profile-modal-input"
                     required
                   />
@@ -1870,7 +1870,7 @@ export default function UserProfile({ isOwnerView = false }) {
               ) : (
                 <form onSubmit={handleRequestDeletion} className="profile-modal-form">
                   <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
-                    <h4 style={{ margin: '0 0 6px', color: '#991B1B', fontSize: '0.9rem' }}>âš ï¸ Permanent Deletion Notice</h4>
+                    <h4 style={{ margin: '0 0 6px', color: '#991B1B', fontSize: '0.9rem' }}>Permanent Deletion Notice</h4>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: '#7F1D1D', lineHeight: 1.45 }}>
                       Under GDPR Article 17 and Philippine DPA regulations, requesting deletion will mark your account
                       for permanent erasure after a <strong>14-day safety grace period</strong>.

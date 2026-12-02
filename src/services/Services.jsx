@@ -197,7 +197,7 @@ export default function Services() {
             subtitle: acc.shop?.name || 'Verified Merchant',
             title: offering.name || 'Discovery Service',
             detail: offering.description || 'Best place to relax',
-            price: offering.price ? `â‚±${offering.price}` : 'Price on request',
+            price: offering.price ? `₱${offering.price}` : 'Price on request',
             image: offering.image || (Array.isArray(offering.images) && offering.images[0]) || '',
             zipCode: acc.shop?.zipCode || '',
             shopId: acc.id || acc.shop?.slug || acc.email,
