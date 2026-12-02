@@ -35,10 +35,13 @@ services:
       APP_ENV: production
       CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set DATA_ENCRYPTION_KEY}
+      REQUIRE_MFA_FOR_MODERATORS: ${REQUIRE_MFA_FOR_MODERATORS:-true}
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
       COOKIE_SECURE: "true"
     volumes:
       - uploads:/app/uploads
+      - private-uploads:/app/private_uploads
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -51,10 +54,13 @@ services:
       APP_ENV: production
       CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set DATA_ENCRYPTION_KEY}
+      REQUIRE_MFA_FOR_MODERATORS: ${REQUIRE_MFA_FOR_MODERATORS:-true}
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
       COOKIE_SECURE: "true"
     volumes:
       - uploads:/app/uploads
+      - private-uploads:/app/private_uploads
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -74,3 +80,4 @@ volumes:
   caddy-data:
   caddy-config:
   uploads:
+  private-uploads:

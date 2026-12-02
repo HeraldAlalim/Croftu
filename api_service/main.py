@@ -322,7 +322,14 @@ SECURITY_HEADERS = {
 
 
 def client_ip(request: Request) -> str:
-    # The API sits behind Caddy; uvicorn --proxy-headers resolves the real client address.
+    # Behind Caddy, uvicorn --proxy-headers resolves request.client.host.
+    # On Vercel serverless, read the client address from X-Forwarded-For.
+    if IS_VERCEL:
+        forwarded = request.headers.get('x-forwarded-for', '')
+        if forwarded:
+            first_ip = forwarded.split(',')[0].strip()
+            if first_ip:
+                return first_ip
     return request.client.host if request.client else 'unknown'
 
 
@@ -544,7 +551,9 @@ except ImportError:
     except ImportError:
         generate_shop_qr_pdf = None
 
-PUBLIC_APP_URL = os.getenv('PUBLIC_APP_URL', 'http://localhost:5173').rstrip('/')
+_vercel_prod_host = os.getenv('VERCEL_PROJECT_PRODUCTION_URL', '').strip()
+_default_public_url = f'https://{_vercel_prod_host}' if (IS_VERCEL and _vercel_prod_host) else 'http://localhost:5173'
+PUBLIC_APP_URL = os.getenv('PUBLIC_APP_URL', _default_public_url).rstrip('/')
 SLUG_RE = re.compile(r'^[a-z0-9][a-z0-9._-]{1,78}[a-z0-9]$')
 
 
