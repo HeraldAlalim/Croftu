@@ -34,7 +34,7 @@ export default function Navbar() {
           <img
             src="/image/logo.svg"
             alt="Logo"
-            style={{ height: 30, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'block' }}
+            style={{ height: 48, width: 'auto', maxWidth: 180, objectFit: 'contain', display: 'block' }}
             onError={(e) => {
               if (!e.currentTarget.src.endsWith('/favicon.svg')) {
                 e.currentTarget.src = '/favicon.svg';
