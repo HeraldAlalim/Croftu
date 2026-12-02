@@ -1,29 +1,36 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './AgeGateModal.css';
 
 export const AGE_DECLARATION_KEY = 'tt_age_rules_acknowledged_v2';
 
 export default function AgeGateModal() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [step, setStep] = useState('welcome'); // 'welcome' | 'rules'
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isDenied, setIsDenied] = useState(false);
   const [hasAgreed, setHasAgreed] = useState(false);
+  const [logoSrc, setLogoSrc] = useState('/image/logo.png');
 
   useEffect(() => {
     try {
       const acknowledged = localStorage.getItem(AGE_DECLARATION_KEY);
       if (!acknowledged) {
         setIsOpen(true);
+        setStep('welcome');
         setIsReviewMode(false);
       }
     } catch {
       setIsOpen(true);
+      setStep('welcome');
       setIsReviewMode(false);
     }
 
     const handleOpenReview = () => {
       setIsDenied(false);
       setIsReviewMode(true);
+      setStep('rules');
       setIsOpen(true);
     };
 
@@ -40,6 +47,13 @@ export default function AgeGateModal() {
     }
     setIsOpen(false);
     setIsDenied(false);
+    navigate('/social');
+  };
+
+  const handleGoToLogin = () => {
+    setIsOpen(false);
+    setIsDenied(false);
+    navigate('/login');
   };
 
   const handleDeclineAge = () => {
@@ -67,9 +81,48 @@ export default function AgeGateModal() {
       onClick={handleCloseReview}
     >
       <div
-        className="age-gate-modal"
+        className={`age-gate-modal${!isReviewMode && !isDenied && step === 'welcome' ? ' age-gate-modal--welcome' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
+        {!isReviewMode && !isDenied && step === 'welcome' ? (
+          <div className="age-gate-welcome">
+            <div className="age-gate-welcome-logo-wrap">
+              <img
+                src={logoSrc}
+                alt="Brand Logo"
+                className="age-gate-welcome-logo"
+                onError={() => {
+                  if (logoSrc !== '/favicon.svg') setLogoSrc('/favicon.svg');
+                }}
+              />
+            </div>
+            <h2 id="age-gate-title" className="age-gate-welcome-title">
+              Welcome
+            </h2>
+            <p className="age-gate-welcome-subtitle">
+              Discover local food, products, services, and community conversations.
+            </p>
+            <div className="age-gate-welcome-actions">
+              <button
+                type="button"
+                className="age-gate-btn-primary"
+                onClick={() => setStep('rules')}
+                id="age-gate-next-btn"
+              >
+                Next
+              </button>
+              <button
+                type="button"
+                className="age-gate-btn-secondary"
+                onClick={handleGoToLogin}
+                id="age-gate-login-btn"
+              >
+                Login
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* Header */}
         <div className="age-gate-header">
           <div>
@@ -78,15 +131,15 @@ export default function AgeGateModal() {
                 🔞 18+ Self-Declaration
               </span>
               <span className="age-gate-legal-badge">
-                Community Guidelines
+                House Rules
               </span>
             </div>
             <h2 id="age-gate-title" className="age-gate-title">
               {isDenied
                 ? 'Access Restricted'
                 : isReviewMode
-                ? 'Community Guidelines & Rules'
-                : 'Age Declaration & Rules'}
+                ? 'House Rules & Guidelines'
+                : 'House Rules'}
             </h2>
             <p className="age-gate-subtitle">
               {isDenied
@@ -284,7 +337,7 @@ export default function AgeGateModal() {
                     onClick={handleConfirmAge}
                     id="age-gate-enter-btn"
                   >
-                    Enter Website (I am 18+)
+                    Open
                   </button>
                   <button
                     type="button"
@@ -298,6 +351,8 @@ export default function AgeGateModal() {
               )}
             </div>
           </>
+        )}
+        </>
         )}
       </div>
     </div>

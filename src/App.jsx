@@ -239,7 +239,7 @@ function AppShell() {
     <UserFrontendLayout>
       <ErrorBoundary>
         <Routes>
-          <Route path="/" element={<Food />} />
+          <Route path="/" element={<Home />} />
           <Route path="/social" element={<Home />} />
           <Route path="/food"         element={<Food />} />
           <Route path="/product"      element={<Product />} />
