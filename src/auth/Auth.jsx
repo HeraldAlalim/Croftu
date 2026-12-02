@@ -107,7 +107,6 @@ export default function Auth({ initialMode = 'login' }) {
           {!user ? (
             <>
               <div className="auth-header">
-                <span className="auth-badge"><span className="ui-icon ui-icon-shield" aria-hidden="true" /> Secure Identity Access</span>
                 <h1 className="auth-title">{mode === 'signup' ? 'Join TastyTeasy' : 'Welcome to TastyTeasy'}</h1>
                 <p className="auth-subtitle">
                   {mode === 'signup'

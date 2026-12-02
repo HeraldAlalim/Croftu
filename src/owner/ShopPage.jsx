@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { getShopProfile } from '../utils/shopData';
 import { getLocationByZip } from '../utils/location';
 import BipolarRating from '../components/BipolarRating';
-import BetaSampleBanner from '../components/BetaSampleBanner';
 import './ShopPage.css';
 
 export default function ShopPage() {
@@ -259,7 +258,6 @@ export default function ShopPage() {
           </div>
 
           {/* Offerings Grid */}
-          <BetaSampleBanner />
           <div className="shop-offerings-grid">
             {filteredOfferings.map((item) => {
               const themeClass =
@@ -324,10 +322,6 @@ export default function ShopPage() {
                     {item.description && (
                       <p className="offering-desc">{item.description}</p>
                     )}
-
-                    <p style={{ fontSize: '0.68rem', color: '#57654F', opacity: 0.85, margin: '4px 0 6px', lineHeight: 1.3 }}>
-                      <strong>Beta Test</strong> · AI-generated sample listings only — not real products, people, or companies.
-                    </p>
 
                     <div className="offering-footer">
                       <span className="offering-price">{item.price}</span>

@@ -198,10 +198,6 @@ export default function MarketplaceCard({
             <p className="card-meta-line">{lines.join(' · ')}</p>
           )}
 
-          <p className="card-sample-note">
-            <strong>Beta Test</strong> · AI-generated sample listings only — not real products, people, or companies.
-          </p>
-
           <div className="card-price-row">
             <span className="card-price">{price}</span>
           </div>

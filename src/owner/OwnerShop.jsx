@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { useOperations } from '../context/OperationsContext';
 import { formatCurrency, mediaUrl } from '../utils/formatting';
 import MenuOCRModal from './MenuOCRModal';
-import BetaSampleBanner from '../components/BetaSampleBanner';
 import '../components/DashboardShell.css';
 import './OwnerShop.css';
 
@@ -218,10 +217,7 @@ export default function OwnerShop() {
           <span className="dp-pill">{offerings.length} items</span>
         </div>
       </header>
-      <div style={{ marginTop: 16 }}>
-        <BetaSampleBanner />
-      </div>
-      <section style={{ marginTop: 12 }}>
+      <section style={{ marginTop: 20 }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 14, flexWrap: 'wrap' }}>
           <div><p className="dp-eyebrow">Shop dashboard</p><h2 style={{ margin: '4px 0 0', fontFamily: 'var(--ds-font-serif)', color: 'var(--ds-green)' }}>Active Listings</h2></div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

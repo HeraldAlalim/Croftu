@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOperations } from '../context/OperationsContext';
 import { formatCurrency } from '../utils/formatting';
-import BetaSampleBanner from '../components/BetaSampleBanner';
 import './OwnerDashboard.css';
 
 export default function OwnerDashboard() {
@@ -67,8 +66,6 @@ export default function OwnerDashboard() {
           </Link>
         </div>
       </header>
-
-      <BetaSampleBanner />
 
       {/* KPI Summary Row */}
       <div className="owner-dash-kpis">

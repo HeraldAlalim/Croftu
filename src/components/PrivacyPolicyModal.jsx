@@ -26,7 +26,7 @@ export default function PrivacyPolicyModal() {
         <div className="privacy-modal-header">
           <div>
             <div className="privacy-modal-badge-row">
-              <span className="privacy-badge-pill">🔒 Privacy &amp; Data Rights</span>
+              <span className="privacy-badge-pill">Privacy &amp; Data Rights</span>
               <span className="privacy-badge-sub">GDPR &bull; PH DPA (RA 10173) &bull; CCPA</span>
             </div>
             <h2 id="privacy-modal-title" className="privacy-modal-title">
@@ -92,7 +92,7 @@ export default function PrivacyPolicyModal() {
           {activeTab === 'summary' && (
             <div className="privacy-content-section">
               <div className="privacy-callout-box">
-                <h4>🛡️ Our Core Privacy Commitment</h4>
+                <h4>Our Core Privacy Commitment</h4>
                 <p>
                   TastyTeasy is built on privacy-by-design. We do not sell your personal data,
                   do not track you across other websites, and do not embed third-party surveillance scripts,
@@ -138,28 +138,28 @@ export default function PrivacyPolicyModal() {
 
               <div className="privacy-rights-grid">
                 <div className="privacy-right-card">
-                  <h4>📥 Right to Data Portability (Art. 20)</h4>
+                  <h4>Right to Data Portability (Art. 20)</h4>
                   <p>
                     You may export a complete, machine-readable JSON archive of your account profile,
                     posts, and interaction history at any time from your Profile settings.
                   </p>
                 </div>
                 <div className="privacy-right-card">
-                  <h4>🗑️ Right to Erasure / Forgotten (Art. 17)</h4>
+                  <h4>Right to Erasure / Forgotten (Art. 17)</h4>
                   <p>
                     You have the right to request permanent account deletion. Erasure requests include a 14-day
                     safety grace period, after which all personal data and credentials are permanently purged.
                   </p>
                 </div>
                 <div className="privacy-right-card">
-                  <h4>✏️ Right to Rectification (Art. 16)</h4>
+                  <h4>Right to Rectification (Art. 16)</h4>
                   <p>
                     You may correct, update, or modify your display name, username, or contact details
                     in real time via your Account Profile dashboard.
                   </p>
                 </div>
                 <div className="privacy-right-card">
-                  <h4>🛑 Right to Restriction (Art. 18)</h4>
+                  <h4>Right to Restriction (Art. 18)</h4>
                   <p>
                     You can restrict community visibility by toggling your profile between Public and Private
                     mode, suppressing your listing from discovery feeds.
@@ -178,7 +178,7 @@ export default function PrivacyPolicyModal() {
               </p>
 
               <div className="privacy-callout-box">
-                <h4>🇵🇭 Local Compliance Highlights</h4>
+                <h4>Local Compliance Highlights</h4>
                 <ul>
                   <li>
                     <strong>Purpose Limitation:</strong> We collect only the minimum data required to facilitate
@@ -206,23 +206,23 @@ export default function PrivacyPolicyModal() {
               <h3>Technical Security Architecture</h3>
               <div className="privacy-security-list">
                 <div className="privacy-security-item">
-                  <strong>🔐 Argon2id Password Hashing:</strong> Passwords are transformed using modern,
+                  <strong>Argon2id Password Hashing:</strong> Passwords are transformed using modern,
                   memory-hard Argon2id salts to prevent GPU brute-force recovery.
                 </div>
                 <div className="privacy-security-item">
-                  <strong>🛡️ AES-256-GCM Field-Level Encryption:</strong> Phone numbers and verification assets
+                  <strong>AES-256-GCM Field-Level Encryption:</strong> Phone numbers and verification assets
                   are encrypted with unique 96-bit initialization vectors before touching storage disks.
                 </div>
                 <div className="privacy-security-item">
-                  <strong>📱 RFC 6238 TOTP (Two-Factor Authentication):</strong> Real-time TOTP multi-factor
+                  <strong>RFC 6238 TOTP (Two-Factor Authentication):</strong> Real-time TOTP multi-factor
                   authentication is available to safeguard merchant and user accounts.
                 </div>
                 <div className="privacy-security-item">
-                  <strong>⏱️ 60-Day Audit Log Retention:</strong> Request audit logs and IP entries are
+                  <strong>⏱60-Day Audit Log Retention:</strong> Request audit logs and IP entries are
                   automatically purged every 60 days to prevent perpetual data retention.
                 </div>
                 <div className="privacy-security-item">
-                  <strong>🌐 Self-Hosted Static Assets:</strong> No remote web font dependencies or third-party
+                  <strong>Self-Hosted Static Assets:</strong> No remote web font dependencies or third-party
                   CDNs that could leak visitor IP addresses to external surveillance networks.
                 </div>
               </div>
