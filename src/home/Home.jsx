@@ -4,6 +4,7 @@ import TopNav from '../components/TopNav';
 import PostModal from '../social/PostModal';
 import UserAccountModal from '../social/UserAccountModal';
 import FeedCard from '../components/FeedCard';
+import BetaSampleBanner from '../components/BetaSampleBanner';
 import { getLocationByZip, getStoredZipCode, setStoredZipCode } from '../utils/location';
 import './Home.css';
 
@@ -461,6 +462,7 @@ export default function Home() {
           <div className="book-margin-line left-line" aria-hidden="true" />
 
           <div className="book-page-content">
+            <BetaSampleBanner />
             <div className="social-post-feed">
               {filteredPosts.map((post, index) => {
                 const isLiked =

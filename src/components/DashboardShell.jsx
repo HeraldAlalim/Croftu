@@ -1,20 +1,10 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useShopSettings } from '../context/ShopSettingsContext';
 import hamburgerIcon from '../../Icons/hamburgerButton.svg';
 import './DashboardShell.css';
-
-/** Operational links shown only to Owner accounts. */
-const OWNER_OPERATION_LINKS = [
-  { label: 'SHOP',               to: '/owner/shop' },
-  { label: 'STAFF POS',          to: '/pos-staff' },
-  { label: 'RESERVATION',        to: '/pos-reservation' },
-  { label: 'CUSTOMER POS',       to: '/pos-customer' },
-  { label: 'CALENDAR',           to: '/calendar' },
-  { label: 'ORDER MONITORING',   to: '/order-monitoring' },
-  { label: 'INVENTORY',          to: '/ingredients' },
-  { label: 'ANALYTICS',          to: '/analytics' },
-];
 
 /** Extra links shown only to Mod accounts. */
 const MOD_LINKS = [
@@ -25,15 +15,10 @@ const MOD_LINKS = [
   { label: 'MY PROFILE',          to: '/dev/profile' },
 ];
 
-/** Extra links shown only to Owner accounts. */
-const OWNER_LINKS = [
-  { label: 'MY PROFILE', to: '/owner/profile' },
-  { label: 'SETTINGS',   to: '/owner/settings' },
-];
-
 export default function DashboardShell({ children }) {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { settings, isPageLocked, lockAllPages } = useShopSettings();
   const location = useLocation();
 
   /* Close panel on every route change */
@@ -41,12 +26,51 @@ export default function DashboardShell({ children }) {
 
   const isMod   = user?.role === 'Dev';
   const isOwner = user?.role === 'Owner';
+  const ownerShopSlug = user?.shop?.slug || user?.username || user?.id || '';
 
-  const navLinks = isMod
-    ? MOD_LINKS
-    : isOwner
-      ? [...OWNER_OPERATION_LINKS, ...OWNER_LINKS]
-      : [];
+  const ownerNavGroups = isOwner
+    ? [
+        {
+          title: 'DAILY OPERATIONS',
+          links: [
+            { label: 'Staff POS',        to: '/pos-staff',        pinKey: 'pos-staff' },
+            { label: 'Customer POS',     to: '/pos-customer',     pinKey: 'pos-customer' },
+            { label: 'Order Monitor',    to: '/order-monitoring', pinKey: 'monitoring' },
+            { label: 'Chat',             to: '/chat' },
+            { label: 'Reservation',      to: '/pos-reservation',  pinKey: 'reservation' },
+            { label: 'Calendar',         to: '/calendar',         pinKey: 'calendar' },
+          ],
+        },
+        {
+          title: 'MANAGEMENT',
+          links: [
+            { label: 'Dashboard', to: '/owner/dashboard', pinKey: 'dashboard' },
+            { label: 'Inventory', to: '/ingredients',     pinKey: 'inventory' },
+            { label: 'Analytics', to: '/analytics',       pinKey: 'analytics' },
+          ],
+        },
+        {
+          title: 'STOREFRONT',
+          links: [
+            { label: 'Shop', to: '/owner/shop', pinKey: 'shop' },
+            ...(ownerShopSlug
+              ? [{ label: 'Public Storefront', to: `/shop/${encodeURIComponent(ownerShopSlug)}` }]
+              : []),
+          ],
+        },
+        {
+          title: 'ACCOUNT',
+          links: [
+            { label: 'Shop Profile', to: '/owner/profile' },
+            { label: 'Settings',     to: '/owner/settings', pinKey: 'settings' },
+          ],
+        },
+      ]
+    : [];
+
+  const navGroups = isMod
+    ? [{ title: 'Navigation', links: MOD_LINKS }]
+    : ownerNavGroups;
 
   return (
     <div className="ds-root">
@@ -89,29 +113,46 @@ export default function DashboardShell({ children }) {
         aria-label="Dashboard navigation"
       >
         <div className="ds-sidebar-inner">
-          <p className="ds-sidebar-eyebrow">Navigation</p>
-
-          <ul className="ds-nav-list">
-            {navLinks.map(({ label, to }) => (
-              <li key={to}>
-                <NavLink
-                  to={to}
-                  className={({ isActive }) =>
-                    `ds-nav-link${isActive ? ' ds-nav-link--active' : ''}`
-                  }
-                >
-                  {label}
-                </NavLink>
-              </li>
+          <div className="ds-nav-groups">
+            {navGroups.map((group) => (
+              <div key={group.title} className="ds-nav-group">
+                <p className="ds-nav-group-title">{group.title}</p>
+                <ul className="ds-nav-list">
+                  {group.links.map(({ label, to, pinKey }) => {
+                    const locked = pinKey ? isPageLocked(pinKey) : false;
+                    return (
+                      <li key={to}>
+                        <NavLink
+                          to={to}
+                          className={({ isActive }) =>
+                            `ds-nav-link${isActive ? ' ds-nav-link--active' : ''}`
+                          }
+                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+                        >
+                          <span>{label}</span>
+                          {locked && <Lock size={13} strokeWidth={2.2} aria-label="PIN protected" />}
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
 
           {user && (
             <div className="ds-sidebar-footer">
               <span className="ds-sidebar-role">{user.role === 'Dev' ? 'Mod' : user.role}</span>
-              <button type="button" className="ds-sidebar-logout" onClick={logout}>
-                Sign Out
-              </button>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                {isOwner && settings.pinEnabled && (
+                  <button type="button" className="ds-sidebar-logout" onClick={lockAllPages} title="Re-lock all PIN-protected screens">
+                    Lock
+                  </button>
+                )}
+                <button type="button" className="ds-sidebar-logout" onClick={logout}>
+                  Sign Out
+                </button>
+              </div>
             </div>
           )}
         </div>

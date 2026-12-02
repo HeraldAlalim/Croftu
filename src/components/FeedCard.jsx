@@ -250,6 +250,23 @@ export default function FeedCard({
                   Verified Shop
                 </span>
               )}
+              <span
+                className="feed-ai-test-badge"
+                title="AI-generated sample for testing only — not a real person, product, or company"
+                style={{
+                  background: 'rgba(31, 39, 27, 0.88)',
+                  color: '#FFF7E8',
+                  fontSize: '0.64rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
+                  padding: '2px 7px',
+                  borderRadius: 6,
+                  lineHeight: 1.3,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                AI · Test Only
+              </span>
               <span className="feed-meta-dot" aria-hidden="true">·</span>
               <span
                 className="feed-tier-label"

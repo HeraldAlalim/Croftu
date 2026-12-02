@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
 import CategoryScroller from '../components/CategoryScroller';
 import MarketplaceCard from '../components/MarketplaceCard';
-import BetaSampleBanner from '../components/BetaSampleBanner';
 import { getStoredZipCode, setStoredZipCode } from '../utils/location';
 import '../food/Food.css';
 
@@ -86,6 +85,36 @@ const PRODUCT_DEMO_ITEMS = [
     shopId: 'artisan-crafts',
     isVerifiedShop: true,
     likes: 22,
+    comments: [],
+  },
+  {
+    id: 'prod-6',
+    category: 'Accessories',
+    subcategory: 'Accessories',
+    subtitle: 'Balay Kultura Studio (Beta)',
+    title: 'Speckled Clay Matcha Bowl',
+    detail: 'Hand-thrown stoneware chawan',
+    price: '₱750',
+    image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600&auto=format&fit=crop&q=80',
+    zipCode: '1002',
+    shopId: 'balay-kultura',
+    isVerifiedShop: true,
+    likes: 17,
+    comments: [],
+  },
+  {
+    id: 'prod-7',
+    category: 'Snacks',
+    subcategory: 'Snacks',
+    subtitle: 'Kapehan ni Lolo (Beta)',
+    title: 'Whole Bean Benguet Roast (250g)',
+    detail: 'Medium-dark washed Arabica',
+    price: '₱480',
+    image: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=600&auto=format&fit=crop&q=80',
+    zipCode: '1001',
+    shopId: 'kapehan-ni-lolo',
+    isVerifiedShop: true,
+    likes: 25,
     comments: [],
   },
 ];
@@ -217,6 +246,7 @@ export default function Product() {
             activeCategory={filter}
             onSelectCategory={setFilter}
             theme="product"
+            items={allProductItems}
           />
 
           {/* Interactive Promotional CTA Banner */}
@@ -227,26 +257,30 @@ export default function Product() {
           </div>
 
           {/* Product Cards Grid */}
-          <BetaSampleBanner />
           <div className="marketplace-card-grid">
-            {filteredItems.map((item) => (
-              <MarketplaceCard
-                key={item.id}
-                id={item.id}
-                theme="product"
-                image={item.image}
-                subtitle={item.subtitle}
-                title={item.title}
-                lines={[item.detail || 'Handcrafted local product']}
-                price={item.price}
-                isVerifiedShop={item.isVerifiedShop !== undefined ? Boolean(item.isVerifiedShop) : Boolean(item.id?.startsWith('owner-') || item.shopId === 'artisan-crafts')}
-                likes={item.likes || 14}
-                comments={item.comments || []}
-                onClick={() =>
-                  navigate(`/shop/${encodeURIComponent(item.shopEmail || item.shopId || 'artisan-crafts')}`)
-                }
-              />
-            ))}
+            {filteredItems.map((item) => {
+              const isVerified = item.isVerifiedShop !== undefined ? Boolean(item.isVerifiedShop) : Boolean(item.id?.startsWith('owner-') || item.shopId === 'artisan-crafts');
+              return (
+                <MarketplaceCard
+                  key={item.id}
+                  id={item.id}
+                  theme="product"
+                  image={item.image}
+                  subtitle={item.subtitle}
+                  title={item.title}
+                  lines={[item.detail || 'Handcrafted local product']}
+                  price={item.price}
+                  isVerifiedShop={isVerified}
+                  likes={item.likes || 14}
+                  comments={item.comments || []}
+                  onClick={
+                    isVerified
+                      ? () => navigate(`/shop/${encodeURIComponent(item.shopEmail || item.shopId || 'artisan-crafts')}`)
+                      : undefined
+                  }
+                />
+              );
+            })}
           </div>
 
           {filteredItems.length === 0 && (

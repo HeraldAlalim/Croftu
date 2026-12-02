@@ -10,7 +10,7 @@ function monthDays(monthDate) {
 
 export default function Calendar() {
   const { user } = useAuth();
-  const { reservations = [], lastSyncedAt } = useOperations();
+  const { reservations = [] } = useOperations();
   const [monthDate, setMonthDate] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedReservation, setSelectedReservation] = useState(null);
   const days = useMemo(() => monthDays(monthDate), [monthDate]);
@@ -21,11 +21,9 @@ export default function Calendar() {
     <section className="dp-page">
       <header className="dp-page-header">
         <div>
-          <p className="dp-eyebrow">Scheduling</p>
+          <p className="dp-eyebrow">Daily Operations</p>
           <h1>Calendar</h1>
-          <p>Track reservations and order slots in a shared live view.</p>
         </div>
-        <span className="dp-pill success">{lastSyncedAt ? 'Synced just now' : 'Connected'}</span>
       </header>
 
       <section className="dp-panel">

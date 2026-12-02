@@ -65,6 +65,7 @@ export default function MarketplaceCard({
   });
 
   const [showCommentsModal, setShowCommentsModal] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [newCommentText, setNewCommentText] = useState('');
   const [guestCommentName, setGuestCommentName] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -129,19 +130,25 @@ export default function MarketplaceCard({
     }
   };
 
+  const handleCardActivate = (e) => {
+    if (isVerifiedShop && onClick) {
+      onClick(e);
+    } else {
+      setShowPreviewModal(true);
+    }
+  };
+
   return (
     <>
       <article
         className={`marketplace-card theme-${theme}`}
-        onClick={onClick}
+        onClick={handleCardActivate}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            if (onClick) {
-              onClick(e);
-            }
+            handleCardActivate(e);
           }
         }}
         aria-label={`${title}, ${subtitle || theme}, ${price}`}
@@ -154,6 +161,14 @@ export default function MarketplaceCard({
             className="marketplace-card-img"
             loading="lazy"
           />
+
+          {/* AI Test Only Badge (mirrors Verified Shop badge) */}
+          <div
+            className="marketplace-ai-test-badge"
+            title="AI-generated sample for testing only — not a real product, person, or company"
+          >
+            <span>AI · Test Only</span>
+          </div>
 
           {/* Badge for Verified Shop or Non-Verified Shared by People */}
           {isVerifiedShop ? (
@@ -183,6 +198,10 @@ export default function MarketplaceCard({
           {lines.length > 0 && (
             <p className="card-meta-line">{lines.join(' · ')}</p>
           )}
+
+          <p className="card-sample-note">
+            <strong>Beta Test</strong> · AI-generated sample listings only — not real products, people, or companies.
+          </p>
 
           <div className="card-price-row">
             <span className="card-price">{price}</span>
@@ -225,6 +244,47 @@ export default function MarketplaceCard({
           </div>
         </div>
       </article>
+
+      {/* ── SHARED BY PEOPLE ITEM PREVIEW MODAL (NO ACCOUNT SHOWN) ── */}
+      {showPreviewModal && (
+        <div
+          className="marketplace-comments-backdrop"
+          onClick={() => setShowPreviewModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+        >
+          <div className="marketplace-comments-dialog" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}>
+            <div className="comments-dialog-header">
+              <div className="comments-item-preview">
+                <img
+                  src={image || 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80'}
+                  alt={title}
+                  className="comments-item-thumb"
+                />
+                <div>
+                  <h4 className="comments-item-title">{title}</h4>
+                  <span className="comments-item-sub">{price} &bull; Shared by People</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="comments-close-btn"
+                onClick={() => setShowPreviewModal(false)}
+                aria-label="Close preview"
+              >
+                ×
+              </button>
+            </div>
+            <div style={{ padding: '14px 18px 18px', fontSize: '0.86rem', color: '#2E3825' }}>
+              {lines.length > 0 && <p style={{ margin: '0 0 8px', color: '#57654F' }}>{lines.join(' · ')}</p>}
+              <p style={{ margin: 0, fontSize: '0.76rem', color: '#57654F' }}>
+                Community-shared listing (account hidden) · AI · Test Only
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── COMMENTS MODAL ── */}
       {showCommentsModal && (

@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
 import CategoryScroller from '../components/CategoryScroller';
 import MarketplaceCard from '../components/MarketplaceCard';
-import BetaSampleBanner from '../components/BetaSampleBanner';
 import { getStoredZipCode, setStoredZipCode } from '../utils/location';
 import './Food.css';
 
@@ -93,6 +92,38 @@ const FOOD_DEMO_ITEMS = [
     shopId: 'grandmas-kitchen',
     isVerifiedShop: true,
     likes: 12,
+    comments: [],
+  },
+  {
+    id: 'food-6',
+    category: 'Beverage',
+    subcategory: 'Beverage',
+    subtitle: 'Kapehan ni Lolo (Beta)',
+    title: 'Barako Espresso Tonic',
+    servingTime: '5mins',
+    portionSize: '1',
+    price: '₱195',
+    image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&auto=format&fit=crop&q=80',
+    zipCode: '1001',
+    shopId: 'kapehan-ni-lolo',
+    isVerifiedShop: true,
+    likes: 16,
+    comments: [],
+  },
+  {
+    id: 'food-7',
+    category: 'Breakfast',
+    subcategory: 'Breakfast',
+    subtitle: 'Kapehan ni Lolo (Beta)',
+    title: 'Brioche Tablea French Toast',
+    servingTime: '12mins',
+    portionSize: '1-2',
+    price: '₱320',
+    image: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&auto=format&fit=crop&q=80',
+    zipCode: '1001',
+    shopId: 'kapehan-ni-lolo',
+    isVerifiedShop: true,
+    likes: 21,
     comments: [],
   },
 ];
@@ -225,6 +256,7 @@ export default function Food() {
             activeCategory={filter}
             onSelectCategory={setFilter}
             theme="food"
+            items={allFoodItems}
           />
 
           {/* Section Heading with Warm Brown Vertical Line */}
@@ -234,29 +266,33 @@ export default function Food() {
           </div>
 
           {/* Food Cards Grid */}
-          <BetaSampleBanner />
           <div className="marketplace-card-grid">
-            {filteredItems.map((item) => (
-              <MarketplaceCard
-                key={item.id}
-                id={item.id}
-                theme="food"
-                image={item.image}
-                subtitle={item.subtitle}
-                title={item.title}
-                lines={[
-                  `Serving Time: ${item.servingTime || '15-20mins'}`,
-                  `Portion Size ${item.portionSize || '1-2'}`,
-                ]}
-                price={item.price}
-                isVerifiedShop={item.isVerifiedShop !== undefined ? Boolean(item.isVerifiedShop) : Boolean(item.id?.startsWith('owner-') || item.shopId === 'grandmas-kitchen')}
-                likes={item.likes || 14}
-                comments={item.comments || []}
-                onClick={() =>
-                  navigate(`/shop/${encodeURIComponent(item.shopEmail || item.shopId || 'grandmas-kitchen')}`)
-                }
-              />
-            ))}
+            {filteredItems.map((item) => {
+              const isVerified = item.isVerifiedShop !== undefined ? Boolean(item.isVerifiedShop) : Boolean(item.id?.startsWith('owner-') || item.shopId === 'grandmas-kitchen');
+              return (
+                <MarketplaceCard
+                  key={item.id}
+                  id={item.id}
+                  theme="food"
+                  image={item.image}
+                  subtitle={item.subtitle}
+                  title={item.title}
+                  lines={[
+                    `Serving Time: ${item.servingTime || '15-20mins'}`,
+                    `Portion Size ${item.portionSize || '1-2'}`,
+                  ]}
+                  price={item.price}
+                  isVerifiedShop={isVerified}
+                  likes={item.likes || 14}
+                  comments={item.comments || []}
+                  onClick={
+                    isVerified
+                      ? () => navigate(`/shop/${encodeURIComponent(item.shopEmail || item.shopId || 'grandmas-kitchen')}`)
+                      : undefined
+                  }
+                />
+              );
+            })}
           </div>
 
           {filteredItems.length === 0 && (

@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
 import CategoryScroller from '../components/CategoryScroller';
 import MarketplaceCard from '../components/MarketplaceCard';
-import BetaSampleBanner from '../components/BetaSampleBanner';
 import { getStoredZipCode, setStoredZipCode } from '../utils/location';
 import '../food/Food.css';
 
@@ -93,6 +92,36 @@ const SERVICES_DEMO_ITEMS = [
     shopId: 'serene-retreat',
     isVerifiedShop: true,
     likes: 35,
+    comments: [],
+  },
+  {
+    id: 'serv-6',
+    category: 'Studio',
+    subcategory: 'Studio',
+    subtitle: 'Kapehan ni Lolo (Beta)',
+    title: 'Quiet Reading & Study Nook',
+    detail: '3-hour desk pass with brew',
+    price: '₱350',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&auto=format&fit=crop&q=80',
+    zipCode: '1001',
+    shopId: 'kapehan-ni-lolo',
+    isVerifiedShop: true,
+    likes: 14,
+    comments: [],
+  },
+  {
+    id: 'serv-7',
+    category: 'Studio',
+    subcategory: 'Studio',
+    subtitle: 'Balay Kultura Studio (Beta)',
+    title: 'Weekend Wheel-Throwing Class',
+    detail: '2-hour pottery workshop',
+    price: '₱1,200',
+    image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&auto=format&fit=crop&q=80',
+    zipCode: '1002',
+    shopId: 'balay-kultura',
+    isVerifiedShop: true,
+    likes: 29,
     comments: [],
   },
 ];
@@ -224,6 +253,7 @@ export default function Services() {
             activeCategory={filter}
             onSelectCategory={setFilter}
             theme="services"
+            items={allServiceItems}
           />
 
           {/* Interactive Promotional CTA Banner */}
@@ -234,26 +264,30 @@ export default function Services() {
           </div>
 
           {/* Service Cards Grid */}
-          <BetaSampleBanner />
           <div className="marketplace-card-grid">
-            {filteredItems.map((item) => (
-              <MarketplaceCard
-                key={item.id}
-                id={item.id}
-                theme="services"
-                image={item.image}
-                subtitle={item.subtitle}
-                title={item.title}
-                lines={[item.detail || 'Quality local service']}
-                price={item.price}
-                isVerifiedShop={item.isVerifiedShop !== undefined ? Boolean(item.isVerifiedShop) : Boolean(item.id?.startsWith('owner-') || item.shopId === 'serene-retreat')}
-                likes={item.likes || 14}
-                comments={item.comments || []}
-                onClick={() =>
-                  navigate(`/shop/${encodeURIComponent(item.shopEmail || item.shopId || 'serene-retreat')}`)
-                }
-              />
-            ))}
+            {filteredItems.map((item) => {
+              const isVerified = item.isVerifiedShop !== undefined ? Boolean(item.isVerifiedShop) : Boolean(item.id?.startsWith('owner-') || item.shopId === 'serene-retreat');
+              return (
+                <MarketplaceCard
+                  key={item.id}
+                  id={item.id}
+                  theme="services"
+                  image={item.image}
+                  subtitle={item.subtitle}
+                  title={item.title}
+                  lines={[item.detail || 'Quality local service']}
+                  price={item.price}
+                  isVerifiedShop={isVerified}
+                  likes={item.likes || 14}
+                  comments={item.comments || []}
+                  onClick={
+                    isVerified
+                      ? () => navigate(`/shop/${encodeURIComponent(item.shopEmail || item.shopId || 'serene-retreat')}`)
+                      : undefined
+                  }
+                />
+              );
+            })}
           </div>
 
           {filteredItems.length === 0 && (

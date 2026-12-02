@@ -259,9 +259,7 @@ export default function ShopPage() {
           </div>
 
           {/* Offerings Grid */}
-          {(shop.slug === 'grandmas-kitchen' || shop.slug === 'artisan-crafts' || shop.slug === 'serene-retreat') && (
-            <BetaSampleBanner />
-          )}
+          <BetaSampleBanner />
           <div className="shop-offerings-grid">
             {filteredOfferings.map((item) => {
               const themeClass =
@@ -284,6 +282,25 @@ export default function ShopPage() {
                       className="offering-img"
                       loading="lazy"
                     />
+                    <span
+                      title="AI-generated sample for testing only — not a real product, person, or company"
+                      style={{
+                        position: 'absolute',
+                        top: 10,
+                        left: 10,
+                        background: 'rgba(31, 39, 27, 0.88)',
+                        color: '#FFF7E8',
+                        fontSize: '0.66rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.03em',
+                        padding: '3px 8px',
+                        borderRadius: 6,
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        zIndex: 2,
+                      }}
+                    >
+                      AI · Test Only
+                    </span>
                     <span className="offering-category-badge">
                       {item.category}
                     </span>
@@ -307,6 +324,10 @@ export default function ShopPage() {
                     {item.description && (
                       <p className="offering-desc">{item.description}</p>
                     )}
+
+                    <p style={{ fontSize: '0.68rem', color: '#57654F', opacity: 0.85, margin: '4px 0 6px', lineHeight: 1.3 }}>
+                      <strong>Beta Test</strong> · AI-generated sample listings only — not real products, people, or companies.
+                    </p>
 
                     <div className="offering-footer">
                       <span className="offering-price">{item.price}</span>

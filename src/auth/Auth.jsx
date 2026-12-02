@@ -59,8 +59,16 @@ export default function Auth({ initialMode = 'login' }) {
       }
       const returnTo = location.state?.returnTo;
       const ownerSignup = mode === 'signup' && account.role === 'Owner';
-      if (!ownerSignup && typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')) {
-        navigate(returnTo, { replace: true });
+      if (!ownerSignup) {
+        if (typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')) {
+          navigate(returnTo, { replace: true });
+        } else if (account.role === 'Owner') {
+          navigate('/owner/dashboard', { replace: true });
+        } else if (account.role === 'Dev') {
+          navigate('/dev', { replace: true });
+        } else {
+          navigate('/', { replace: true });
+        }
       }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
@@ -78,7 +86,7 @@ export default function Auth({ initialMode = 'login' }) {
 
   return (
     <div className="book-app-page auth-book-page">
-      <TopNav />
+      {user?.role !== 'Owner' && user?.role !== 'Dev' && <TopNav />}
       <div className="auth-page-container">
         <div className="auth-card">
           <div className="auth-glow" aria-hidden="true" />

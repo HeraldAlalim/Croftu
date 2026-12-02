@@ -3,18 +3,19 @@ import { useAuth } from '../context/AuthContext';
 import { useOperations } from '../context/OperationsContext';
 import { formatCurrency, mediaUrl } from '../utils/formatting';
 import MenuOCRModal from './MenuOCRModal';
+import BetaSampleBanner from '../components/BetaSampleBanner';
 import '../components/DashboardShell.css';
 import './OwnerShop.css';
 
 const categoryOptions = {
   Food: ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Beverage', 'Appetizer', 'Group Share'],
-  Services: ['Coaching', 'Spa/Wellness', 'Maintenance', 'Event Planning', 'Accommodation'],
-  Product: ['Skincare & Soap', 'Snacks & Beverages', 'Other / Rentals', 'Merchandise', 'Home & Living']
+  Services: ['Gym & Fitness', 'Studio', 'Spa and Salon', 'Online Coaching', 'Room Rentals', 'Staycation', 'Event Planning', 'Maintenance'],
+  Product: ['Soap', 'Bag', 'Apparel', 'Snacks', 'Accessories', 'Home & Living', 'Other']
 };
 
 const emptyItem = {
   id: null, category: 'Food', subcategory: 'Breakfast', name: '', portionSize: '', ingredients: '', allergens: [], allergenNote: '',
-  preparationTime: '', preparationUnit: 'min', serviceType: 'Coaching', duration: '', bookingRules: '', stockQuantity: 0, stock_number: 0, price: '', image: '', images: []
+  preparationTime: '', preparationUnit: 'min', serviceType: 'Gym & Fitness', duration: '', bookingRules: '', staffNote: '', stockQuantity: 0, stock_number: 0, price: '', image: '', images: []
 };
 const allergenOptions = ['Nuts', 'Dairy', 'Gluten'];
 
@@ -114,19 +115,31 @@ export default function OwnerShop() {
   const [item, setItem] = useState(emptyItem);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isOcrOpen, setIsOcrOpen] = useState(false);
+  const [catalogFilter, setCatalogFilter] = useState('All');
   const offerings = (user?.shop?.offerings || []).filter((offering) => offering.active !== false);
   const businessCategory = user?.verification?.category || user?.shop?.category || 'Food';
   const canEditShop = true;
+  const activeFilterCategory = catalogFilter === 'All' ? businessCategory : catalogFilter;
+  const visibleOfferings = catalogFilter === 'All'
+    ? offerings
+    : offerings.filter((offering) => (offering.category || offering.type) === catalogFilter);
   const listingCategories = [...new Set([
-    ...(categoryOptions[businessCategory] || categoryOptions.Food),
-    ...offerings.map((offering) => offering.subcategory).filter(Boolean)
+    ...(categoryOptions[activeFilterCategory] || categoryOptions.Food),
+    ...visibleOfferings.map((offering) => offering.subcategory).filter(Boolean)
   ])];
 
+  const inferCategoryForSub = (sub) => {
+    for (const [catKey, subs] of Object.entries(categoryOptions)) {
+      if (subs.includes(sub)) return catKey;
+    }
+    return catalogFilter !== 'All' ? catalogFilter : businessCategory || 'Food';
+  };
+
   const updateItem = (updates) => setItem((current) => ({ ...current, ...updates }));
-  const openCreate = (subcategory) => {
-    const cat = item.category || businessCategory || 'Food';
+  const openCreate = (subcategory, explicitCategory) => {
+    const cat = explicitCategory || (subcategory ? inferCategoryForSub(subcategory) : activeFilterCategory) || 'Food';
     const sub = subcategory || (categoryOptions[cat] ? categoryOptions[cat][0] : 'Breakfast');
-    setItem({ ...emptyItem, category: cat, subcategory: sub });
+    setItem({ ...emptyItem, category: cat, subcategory: sub, serviceType: sub });
     setIsModalOpen(true);
   };
   const editItem = (selectedItem) => {
@@ -205,14 +218,30 @@ export default function OwnerShop() {
           <span className="dp-pill">{offerings.length} items</span>
         </div>
       </header>
-      <section style={{ marginTop: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 14 }}>
+      <div style={{ marginTop: 16 }}>
+        <BetaSampleBanner />
+      </div>
+      <section style={{ marginTop: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 14, flexWrap: 'wrap' }}>
           <div><p className="dp-eyebrow">Shop dashboard</p><h2 style={{ margin: '4px 0 0', fontFamily: 'var(--ds-font-serif)', color: 'var(--ds-green)' }}>Active Listings</h2></div>
-          <span className="dp-pill">{offerings.length} active</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {['All', 'Food', 'Product', 'Services'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                className={`dp-btn ${catalogFilter === tab ? 'dp-btn-primary' : 'dp-btn-secondary'}`}
+                style={{ padding: '6px 12px', fontSize: '0.76rem' }}
+                onClick={() => setCatalogFilter(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+            <span className="dp-pill">{visibleOfferings.length} active</span>
+          </div>
         </div>
 
         {listingCategories.map((listingCategory) => {
-          const categoryOfferings = offerings.filter((offering) => offering.subcategory === listingCategory);
+          const categoryOfferings = visibleOfferings.filter((offering) => offering.subcategory === listingCategory);
           return (
               <section className="dp-listing-row" key={listingCategory}>
                 <div className="dp-listing-row-header">
@@ -257,8 +286,13 @@ export default function OwnerShop() {
                         <p>{offering.description || offering.ingredients || offering.bookingRules || 'No description added.'}</p>
                         <strong>{offering.price ? formatCurrency(offering.price) : 'Price not set'}</strong>
                         {offering.category === 'Food' && <small>{offering.portionSize} persons · {offering.preparationTime} prep</small>}
-                        {offering.category === 'Services' && <small>{offering.serviceType} · {offering.duration}</small>}
+                        {offering.category === 'Services' && <small>{offering.serviceType} · {offering.duration || 'Flexible'}{offering.stock_number ? ` · ${offering.stock_number} slots` : ''}</small>}
                         {offering.category === 'Product' && <small>{offering.stock_number ?? getStock(user.email, offering.id)} in stock</small>}
+                        {offering.staffNote && (
+                          <small style={{ display: 'block', marginTop: 4, color: '#57654F', fontStyle: 'italic' }}>
+                            Note: {offering.staffNote}
+                          </small>
+                        )}
                         <div className="dp-shop-actions">
                           {canEditShop && <>
                             <button type="button" className="dp-btn dp-btn-secondary" style={{ flex: 1, padding: '8px 10px', fontSize: '0.76rem' }} onClick={() => editItem(offering)}>Edit</button>
@@ -316,8 +350,9 @@ export default function OwnerShop() {
           <Field label="Item Name"><input value={item.name} onChange={(event) => updateItem({ name: event.target.value })} placeholder="Enter item name" required /></Field>
           <Field label="Price"><input type="number" min="0" step="0.01" inputMode="decimal" value={item.price} onChange={(event) => updateItem({ price: event.target.value })} placeholder="₱25.00" required /></Field>
           {item.category === 'Food' && <><Field label="Portion Size (number of persons)"><input type="number" min="1" value={item.portionSize} onChange={(event) => updateItem({ portionSize: event.target.value })} placeholder="2" /></Field><Field label="Preparation Time"><div className="preparation-time-field"><input type="number" min="0" value={item.preparationTime} onChange={(event) => updateItem({ preparationTime: event.target.value })} placeholder="30" /><select value={item.preparationUnit} onChange={(event) => updateItem({ preparationUnit: event.target.value })}><option value="min">min</option><option value="hrs">hrs</option></select></div></Field><Field label="Ingredients" wide><textarea value={item.ingredients} onChange={(event) => updateItem({ ingredients: event.target.value })} placeholder="List key ingredients" /></Field><Field label="Allergen Tagging (optional)" wide><div className="allergen-options">{allergenOptions.map((allergen) => <label key={allergen}><input type="checkbox" checked={item.allergens.includes(allergen)} onChange={() => toggleAllergen(allergen)} />{allergen}</label>)}</div><input value={item.allergenNote} onChange={(event) => updateItem({ allergenNote: event.target.value })} placeholder="Additional allergen details" /></Field></>}
-          {item.category === 'Services' && <><Field label="Service Type"><select value={item.serviceType} onChange={(event) => updateItem({ serviceType: event.target.value, subcategory: event.target.value })}>{categoryOptions.Services.map((type) => <option key={type}>{type}</option>)}</select></Field><Field label="Duration (mins/hrs)"><input value={item.duration} onChange={(event) => updateItem({ duration: event.target.value })} placeholder="60 mins" /></Field><Field label="Booking Rules" wide><textarea value={item.bookingRules} onChange={(event) => updateItem({ bookingRules: event.target.value })} placeholder="Explain notice, cancellation, or availability rules" /></Field></>}
+          {item.category === 'Services' && <><Field label="Service Type"><select value={item.serviceType} onChange={(event) => updateItem({ serviceType: event.target.value, subcategory: event.target.value })}>{categoryOptions.Services.map((type) => <option key={type}>{type}</option>)}</select></Field><Field label="Duration (mins/hrs)"><input value={item.duration} onChange={(event) => updateItem({ duration: event.target.value })} placeholder="60 mins / Day Pass" /></Field><Field label="Available Slots / Capacity"><input type="number" min="0" value={item.stock_number} onChange={(event) => updateItem({ stock_number: event.target.value, stockQuantity: event.target.value })} placeholder="10" /></Field><Field label="Booking Rules & Client Notes" wide><textarea value={item.bookingRules} onChange={(event) => updateItem({ bookingRules: event.target.value })} placeholder="Arrival time, gear requirements, cancellation policy..." /></Field></>}
           {item.category === 'Product' && <><Field label="Product Sub-category"><select value={item.subcategory} onChange={(event) => updateItem({ subcategory: event.target.value })}>{categoryOptions.Product.map((subcategory) => <option key={subcategory}>{subcategory}</option>)}</select></Field><Field label="Stock Number"><input type="number" min="0" value={item.stock_number} onChange={(event) => updateItem({ stock_number: event.target.value, stockQuantity: event.target.value })} /></Field></>}
+          <Field label="Private Staff Note (optional)" wide><textarea value={item.staffNote || ''} onChange={(event) => updateItem({ staffNote: event.target.value })} placeholder="Internal note for staff (e.g. Room 2 key, trainer assigned, prep reminder)" /></Field>
 
           {/* Arrow Gallery Preview in the modal form (>2 images) */}
           <Field label="Upload Images" wide>

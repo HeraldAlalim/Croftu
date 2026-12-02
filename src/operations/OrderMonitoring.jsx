@@ -1,229 +1,301 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Maximize2, Minimize2, Tv } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useOperations } from '../context/OperationsContext';
-import { formatCurrency, mediaUrl } from '../utils/formatting';
 import '../components/DashboardShell.css';
 
-const ORDER_STATUSES = ['Order Cooking', 'Order Serving', 'Order Served'];
+const MONITOR_STAGES = ['Preparing', 'Cooking', 'Ready', 'Delivered'];
 
-function OrderMediaCarousel({ items = [] }) {
-  const images = useMemo(() => {
-    const collected = [];
-    for (const item of items) {
-      if (Array.isArray(item?.images) && item.images.length > 0) collected.push(...item.images);
-      else if (item?.image) collected.push(item.image);
-    }
-    return collected.filter(Boolean);
-  }, [items]);
+function normalizeStage(rawStatus) {
+  const s = String(rawStatus || '').trim();
+  if (s === 'Order Cooking' || s === 'Cooking') return 'Cooking';
+  if (s === 'Order Serving' || s === 'Ready' || s === 'Ready for Pickup') return 'Ready';
+  if (s === 'Order Served' || s === 'Delivered' || s === 'Completed') return 'Delivered';
+  return 'Preparing';
+}
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+function formatElapsed(createdAt, nowMs) {
+  if (!createdAt) return 'Just ordered';
+  const diffSec = Math.max(0, Math.floor((nowMs - new Date(createdAt).getTime()) / 1000));
+  const hrs = Math.floor(diffSec / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+  if (hrs > 0) return `${hrs}h ${mins}m ago`;
+  if (mins > 0) return `${mins}m ${secs}s ago`;
+  return `${secs}s ago`;
+}
 
-  useEffect(() => {
-    if (images.length <= 1) return;
-    const interval = setInterval(() => setCurrentIndex((p) => (p + 1) % images.length), 2800);
-    return () => clearInterval(interval);
-  }, [images.length]);
-
-  if (!images.length) {
-    return (
-      <div style={{ width: 72, height: 72, display: 'grid', placeItems: 'center', background: 'var(--ds-cream-dark)', borderRadius: 'var(--ds-radius-sm)', fontSize: '1.6rem', color: 'var(--ds-green)' }}>
-        <span className="ui-icon ui-icon-food" aria-hidden="true" />
-      </div>
-    );
+function getEstimatedMinutes(order) {
+  if (Number.isFinite(Number(order?.estimatedMinutes)) && Number(order.estimatedMinutes) > 0) {
+    return Number(order.estimatedMinutes);
   }
+  const itemMins = (order?.items || []).reduce((max, item) => {
+    const parsed = parseInt(item?.preparationTime, 10);
+    return Number.isFinite(parsed) && parsed > max ? parsed : max;
+  }, 0);
+  return itemMins > 0 ? itemMins : 15;
+}
 
-  return (
-    <div style={{ position: 'relative', width: 72, height: 72, borderRadius: 'var(--ds-radius-sm)', overflow: 'hidden', border: '1.5px solid var(--ds-cream-border)' }}>
-      <img src={mediaUrl(images[currentIndex])} alt="Item" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-      {images.length > 1 && (
-        <div style={{ position: 'absolute', bottom: 3, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 3 }}>
-          {images.map((_, i) => (
-            <span key={i} style={{ width: 4, height: 4, borderRadius: '50%', background: i === currentIndex ? 'var(--ds-green)' : 'rgba(46,56,37,.3)' }} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+function formatEstimate(order, nowMs) {
+  const stage = normalizeStage(order?.status);
+  if (stage === 'Delivered') return 'Completed';
+  if (stage === 'Ready') return 'Ready now';
+  if (!order?.createdAt) return '~15 mins';
+
+  const estMins = getEstimatedMinutes(order);
+  const targetMs = new Date(order.createdAt).getTime() + estMins * 60 * 1000;
+  const remainingMin = Math.ceil((targetMs - nowMs) / 60000);
+  const targetTime = new Date(targetMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (remainingMin <= 0) return `Due (${targetTime})`;
+  return `${targetTime} (~${remainingMin}m left)`;
 }
 
 export default function OrderMonitoring() {
   const { user } = useAuth();
   const { orders = [], updateOrder } = useOperations();
-  const [filterStatus, setFilterStatus] = useState('All');
-  const [listElement, setListElement] = useState(null);
+  const containerRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [fullscreenError, setFullscreenError] = useState('');
+  const [tvMode, setTvMode] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const shopOrders = useMemo(() => {
-    const list = Array.isArray(orders) ? orders : [];
-    return list.filter((o) => {
-      if (!o) return false;
-      if (user?.role === 'Dev') return true;
-      return o.shopId === user?.email || o.shopId === 'shop';
-    });
-  }, [orders, user]);
+  const isStaff = user?.role === 'Owner' || user?.role === 'Dev';
 
-  const filteredOrders = useMemo(() => {
-    if (filterStatus === 'All') return shopOrders;
-    return shopOrders.filter((o) => o.status === filterStatus);
-  }, [shopOrders, filterStatus]);
-
-  const rowVirtualizer = useVirtualizer({
-    count: filteredOrders.length,
-    getScrollElement: () => listElement,
-    estimateSize: () => 180,
-    overscan: 6
-  });
-
-  const stageClass = (status) => {
-    if (status === 'Order Cooking') return 'cooking';
-    if (status === 'Order Serving') return 'serving';
-    if (status === 'Order Served') return 'served';
-    return 'cooking';
-  };
+  // Live 1-second ticker for elapsed time and countdown
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const syncFullscreen = () => {
-      setIsFullscreen(document.fullscreenElement === listElement?.parentElement);
+      setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
-  }, [listElement]);
+  }, []);
 
   const toggleFullscreen = async () => {
-    setFullscreenError('');
-    const page = listElement?.parentElement;
-    if (!page) return;
+    const el = containerRef.current;
+    if (!el) return;
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
-      } else if (page.requestFullscreen) {
-        await page.requestFullscreen();
+        setIsFullscreen(false);
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+        setIsFullscreen(true);
       } else {
-        setFullscreenError('Fullscreen mode is not supported by this browser.');
+        // Fallback for Android TV browsers without Fullscreen API
+        setIsFullscreen((prev) => !prev);
       }
-    } catch (error) {
-      setFullscreenError(`Could not change fullscreen mode: ${error.message}`);
+    } catch {
+      setIsFullscreen((prev) => !prev);
     }
   };
 
+  const visibleOrders = useMemo(() => {
+    const list = Array.isArray(orders) ? orders.filter(Boolean) : [];
+    if (!isStaff || user?.role === 'Dev') return list;
+    const ownerKeys = new Set(
+      [user?.email, user?.shop?.slug, user?.shop?.name, 'shop', 'owner']
+        .filter(Boolean)
+        .map((v) => String(v).toLowerCase()),
+    );
+    const matched = list.filter((o) => !o.shopId || ownerKeys.has(String(o.shopId).toLowerCase()));
+    return matched.length > 0 ? matched : list;
+  }, [orders, isStaff, user]);
+
+  const showStaffControls = isStaff && !tvMode && !isFullscreen;
+
+  const stageStyle = (stage) => {
+    if (stage === 'Preparing') return { background: '#F3EFE6', color: '#5C4B28', border: '1px solid #DED4BE' };
+    if (stage === 'Cooking') return { background: '#F9EBE0', color: '#94460A', border: '1px solid #EBCBB2' };
+    if (stage === 'Ready') return { background: '#E6F4EA', color: '#1B5E20', border: '1px solid #B7DFC1' };
+    return { background: '#ECEFF1', color: '#2B485C', border: '1px solid #CFD8DC' };
+  };
+
   return (
-    <section className={`dp-page order-monitoring-page${isFullscreen ? ' is-fullscreen' : ''}`}>
-      <header className="dp-page-header">
+    <section
+      ref={containerRef}
+      className={`dp-page order-monitoring-page${isFullscreen ? ' is-fullscreen' : ''}`}
+      style={
+        isFullscreen
+          ? {
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9999,
+              background: '#FFF7E8',
+              padding: '28px 36px',
+              overflowY: 'auto',
+              maxWidth: '100vw',
+            }
+          : undefined
+      }
+    >
+      <header className="dp-page-header" style={{ marginBottom: 20 }}>
         <div>
-          <p className="dp-eyebrow">Real-Time Operations</p>
-          <h1>Order Monitoring</h1>
-          <p>Live stream of incoming orders — track prep status and lifecycle states.</p>
+          <p className="dp-eyebrow">Daily Operations</p>
+          <h1 style={{ fontSize: isFullscreen ? '2.1rem' : undefined }}>Order Monitor</h1>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <span className="dp-pill success">Live Sync</span>
-          <span className="dp-pill">{shopOrders.length} Total</span>
-          <button type="button" className="dp-btn dp-btn-secondary" onClick={toggleFullscreen}>
-            {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Orders'}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {isStaff && !isFullscreen && (
+            <button
+              type="button"
+              className="dp-btn dp-btn-secondary"
+              onClick={() => setTvMode((v) => !v)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <Tv size={15} />
+              <span>{tvMode ? 'Staff Controls' : 'Customer TV View'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="dp-btn dp-btn-primary"
+            onClick={toggleFullscreen}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen (TV)'}</span>
           </button>
         </div>
       </header>
-      {fullscreenError && <p className="alert-box" role="alert">{fullscreenError}</p>}
 
-      {/* Filter bar */}
-      <div className="dp-filter-bar">
-        {['All', ...ORDER_STATUSES].map((status) => (
-          <button
-            key={status}
-            type="button"
-            className={`dp-btn${filterStatus === status ? ' dp-btn-active' : ' dp-btn-secondary'}`}
-            style={{ padding: '8px 14px', fontSize: '0.78rem' }}
-            onClick={() => setFilterStatus(status)}
-          >
-            {status}
-            {status !== 'All' && (
-              <span className="dp-filter-count">
-                {shopOrders.filter((o) => o.status === status).length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      {!visibleOrders.length ? (
+        <div
+          className="dp-panel"
+          style={{ textAlign: 'center', padding: '56px 24px', borderRadius: 14 }}
+        >
+          <h3 style={{ margin: '0 0 6px', color: 'var(--ds-green)', fontFamily: 'var(--ds-font-serif)' }}>
+            No active orders
+          </h3>
+          <p className="dp-muted" style={{ margin: 0 }}>
+            New orders from Staff POS or Customer POS will appear here automatically.
+          </p>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: isFullscreen
+              ? 'repeat(auto-fill, minmax(340px, 1fr))'
+              : 'repeat(auto-fill, minmax(290px, 1fr))',
+            gap: isFullscreen ? 18 : 14,
+          }}
+        >
+          {visibleOrders.map((order) => {
+            const stage = normalizeStage(order?.status);
+            const orderCode = String(order?.id || '').slice(0, 10).toUpperCase();
+            const estMins = getEstimatedMinutes(order);
 
-      {/* Large centralized data viewing area */}
-      <section
-        className="dp-panel"
-        ref={setListElement}
-        style={{ maxHeight: '72vh', overflowY: 'auto' }}
-      >
-        {!filteredOrders.length ? (
-          <div style={{ textAlign: 'center', padding: '48px 24px' }}>
-            <span className="ui-icon ui-icon-product" aria-hidden="true" style={{ display: 'block', fontSize: '2.5rem', margin: '0 auto 12px', color: 'var(--ds-green)' }} />
-            <h3 style={{ margin: '0 0 8px', color: 'var(--ds-green)', fontFamily: 'var(--ds-font-serif)' }}>No orders matching "{filterStatus}"</h3>
-            <p className="dp-muted">Orders from POS Staff or POS Customer appear here automatically.</p>
-          </div>
-        ) : (
-          <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}>
-            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-              const order = filteredOrders[virtualRow.index];
-              return (
-                <article
-                  key={order.id}
-                  className="dp-order-card"
-                  data-index={virtualRow.index}
-                  ref={rowVirtualizer.measureElement}
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${virtualRow.start}px)`, marginBottom: 0, boxSizing: 'border-box' }}
+            return (
+              <article
+                key={order.id}
+                style={{
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(46, 56, 37, 0.12)',
+                  borderRadius: 14,
+                  padding: isFullscreen ? '20px 22px' : '16px 18px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 12,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                  <strong
+                    style={{
+                      fontFamily: 'var(--font-heading, Josefin Sans, sans-serif)',
+                      fontSize: isFullscreen ? '1.35rem' : '1.1rem',
+                      color: 'var(--ds-green, #2E3825)',
+                    }}
+                  >
+                    #{orderCode}
+                  </strong>
+                  <span
+                    style={{
+                      ...stageStyle(stage),
+                      padding: '4px 12px',
+                      borderRadius: 9999,
+                      fontSize: isFullscreen ? '0.85rem' : '0.75rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {stage}
+                  </span>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    background: 'rgba(46, 56, 37, 0.04)',
+                  }}
                 >
-                  <OrderMediaCarousel items={order?.items || []} />
-
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 6 }}>
-                      <div>
-                        <h3 style={{ margin: '0 0 2px', fontSize: '1rem', color: 'var(--ds-ink)' }}>
-                          Order {String(order?.id || '').slice(0, 8).toUpperCase()}
-                        </h3>
-                        <span style={{ fontSize: '0.7rem', padding: '2px 7px', background: 'rgba(46,56,37,.07)', borderRadius: 4, color: 'var(--ds-ink-faint)' }}>
-                          {order?.source || 'POS'}
-                        </span>
-                      </div>
-                      <strong className="dp-order-badge">Order {String(order?.id || '').slice(0, 8).toUpperCase()}</strong>
-                    </div>
-
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: '0.82rem', color: 'var(--ds-ink-muted)', marginBottom: 6 }}>
-                      {(order?.items || []).map((item, idx) => (
-                        <span key={idx}>
-                          <b style={{ color: 'var(--ds-green)', fontWeight: 800 }}>{item?.quantity || 1}×</b> {item?.name}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div style={{ display: 'flex', gap: 14, fontSize: '0.78rem', color: 'var(--ds-ink-faint)', flexWrap: 'wrap' }}>
-                      <span>{order?.createdAt ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent'}</span>
-                      <span>Total: <b style={{ color: 'var(--ds-green)', fontWeight: 800 }}>{formatCurrency(order?.total || 0)}</b></span>
-                    </div>
+                    <span style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#57654F', fontWeight: 700 }}>
+                      Ordered
+                    </span>
+                    <strong style={{ fontSize: isFullscreen ? '1.05rem' : '0.9rem', color: '#1F271B' }}>
+                      {formatElapsed(order?.createdAt, nowMs)}
+                    </strong>
                   </div>
+                  <div>
+                    <span style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#57654F', fontWeight: 700 }}>
+                      Est. Finish
+                    </span>
+                    <strong style={{ fontSize: isFullscreen ? '1.05rem' : '0.9rem', color: '#1F271B' }}>
+                      {formatEstimate(order, nowMs)}
+                    </strong>
+                  </div>
+                </div>
 
-                  <div style={{ display: 'grid', gap: 10, justifyItems: 'end' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--ds-ink-faint)' }}>Stage:</span>
-                      <span className={`dp-stage-pill ${stageClass(order?.status)}`}>
-                        {order?.status || 'Order Cooking'}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      {ORDER_STATUSES.map((status) => (
+                {showStaffControls && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4, borderTop: '1px solid rgba(46, 56, 37, 0.08)' }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {MONITOR_STAGES.map((s) => (
                         <button
-                          key={status}
+                          key={s}
                           type="button"
-                          className={`dp-monitor-btn${order.status === status ? ' active' : ''}`}
-                          style={{ padding: '6px 10px', fontSize: '0.74rem' }}
-                          onClick={() => updateOrder(order.id, { status })}
-                        >{status}</button>
+                          className={`dp-monitor-btn${stage === s ? ' active' : ''}`}
+                          style={{ padding: '5px 10px', fontSize: '0.74rem', flex: '1 1 auto' }}
+                          onClick={() => updateOrder(order.id, { status: s })}
+                        >
+                          {s}
+                        </button>
                       ))}
                     </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.74rem', color: '#57654F' }}>
+                      <span>Est. prep: <strong>{estMins} min</strong></span>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                          type="button"
+                          className="dp-btn dp-btn-secondary"
+                          style={{ padding: '3px 9px', fontSize: '0.72rem' }}
+                          onClick={() => updateOrder(order.id, { estimatedMinutes: Math.max(5, estMins - 5) })}
+                        >
+                          -5m
+                        </button>
+                        <button
+                          type="button"
+                          className="dp-btn dp-btn-secondary"
+                          style={{ padding: '3px 9px', fontSize: '0.72rem' }}
+                          onClick={() => updateOrder(order.id, { estimatedMinutes: estMins + 5 })}
+                        >
+                          +5m
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

@@ -7,7 +7,7 @@ import '../components/DashboardShell.css';
 
 const TIME_SLOTS = ['10:00 AM', '11:00 AM', '12:00 PM', '01:00 PM', '02:00 PM', '05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM'];
 const RESERVATION_STATUSES = ['Requested', 'Confirmed', 'Seated', 'Completed', 'Cancelled'];
-const ORDER_STATUSES = ['Order Cooking', 'Order Serving', 'Order Served'];
+const ORDER_STATUSES = ['Preparing', 'Cooking', 'Ready', 'Delivered'];
 
 export default function ReservationPOS() {
   const { user, accounts = [] } = useAuth();
@@ -59,11 +59,9 @@ export default function ReservationPOS() {
     <section className="dp-page">
       <header className="dp-page-header">
         <div>
-          <p className="dp-eyebrow">POS Reservation</p>
-          <h1>Advance Reservation & Orders</h1>
-          <p>Schedule reservations with guest contact details and optional pre-ordered items.</p>
+          <p className="dp-eyebrow">Daily Operations</p>
+          <h1>Reservation</h1>
         </div>
-        <span className="dp-pill success">Live Sync Enabled</span>
       </header>
 
       {message && <div className={`dp-alert ${message.startsWith('Success:') ? '' : 'error'}`}>{message}</div>}

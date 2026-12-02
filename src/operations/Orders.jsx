@@ -20,7 +20,7 @@ export default function Orders() {
   const shop = user?.role === 'Owner'
     ? user
     : accounts.find((a) => a.role === 'Owner' && a.approvalStatus === 'approved') || user;
-  const items = shop?.shop?.offerings || [];
+  const items = (shop?.shop?.offerings || []).filter((i) => i.active !== false);
 
   const [cart, setCart] = useState([]);
   const [notes, setNotes] = useState('');
@@ -87,11 +87,9 @@ export default function Orders() {
       {/* ── Header ── */}
       <header className="dp-page-header">
         <div>
-          <p className="dp-eyebrow">POS Staff</p>
-          <h1>Cashier POS</h1>
-          <p>Select active listings, build an order, and take payment.</p>
+          <p className="dp-eyebrow">Daily Operations</p>
+          <h1>Staff POS</h1>
         </div>
-        <span className="dp-pill success">Live sync enabled</span>
       </header>
 
       {message && <div className={`dp-alert ${message.startsWith('Success:') ? '' : 'error'}`}>{message}</div>}

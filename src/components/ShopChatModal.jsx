@@ -24,10 +24,10 @@ export default function ShopChatModal({
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  const shopEmail = shop?.email || 'maria@grandmaskitchen.ph';
-  const clientEmail = user?.email || 'alex@example.com';
-  const clientName = user?.name || 'Alex Explorer';
-  const isOwnerViewing = user?.role === 'Owner' && user?.email === shopEmail;
+  const shopEmail = shop?.slug || shop?.email || 'grandmas-kitchen';
+  const clientEmail = user?.username || user?.email || '';
+  const clientName = user?.name || user?.username || '';
+  const isOwnerViewing = user?.role === 'Owner' && (user?.email === shop?.email || user?.shop?.slug === shop?.slug);
 
   const conversation = getConversation(shopEmail, isOwnerViewing ? null : clientEmail);
 
@@ -41,6 +41,30 @@ export default function ShopChatModal({
   }, [isOpen, conversation.length]);
 
   if (!isOpen || !shop) return null;
+
+  if (!user) {
+    return (
+      <div className="shop-chat-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="chat-heading">
+        <div className="shop-chat-modal" onClick={(e) => e.stopPropagation()} style={{ padding: 24, textAlign: 'center' }}>
+          <h2 id="chat-heading" style={{ margin: '0 0 8px', color: '#2E3825' }}>Account Required</h2>
+          <p style={{ margin: '0 0 12px', fontSize: '0.86rem', color: '#57654F' }}>
+            Please sign in or create an account before chatting with {shop.name}.
+          </p>
+          <p style={{ margin: '0 0 16px', fontSize: '0.76rem', color: '#57654F' }}>
+            Reminder: All chats automatically delete after 24 hours.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
+            <a href="#/login" onClick={onClose} style={{ padding: '8px 18px', borderRadius: 9999, background: '#2E3825', color: '#FFF7E8', textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600 }}>
+              Log in
+            </a>
+            <button type="button" onClick={onClose} style={{ padding: '8px 16px', borderRadius: 9999, border: '1px solid rgba(46,56,37,0.2)', background: 'transparent', cursor: 'pointer' }}>
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSend = (e) => {
     if (e) e.preventDefault();
@@ -111,6 +135,10 @@ export default function ShopChatModal({
             <span className="ui-icon ui-icon-close" aria-hidden="true" />
           </button>
         </header>
+
+        <div style={{ padding: '6px 14px', background: 'rgba(46, 56, 37, 0.06)', borderBottom: '1px solid rgba(46, 56, 37, 0.1)', fontSize: '0.74rem', fontWeight: 600, color: '#2E3825', textAlign: 'center' }}>
+          Reminder: All chat messages automatically clean up and delete after 24 hours.
+        </div>
 
         {/* Order Reference Banner */}
         {activeOrderRef && (

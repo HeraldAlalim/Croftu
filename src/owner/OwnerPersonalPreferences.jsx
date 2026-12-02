@@ -58,9 +58,8 @@ function readSavedItems() {
   }));
 }
 
-export default function OwnerPersonalPreferences({ onChangePassword }) {
+export default function OwnerPersonalPreferences() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(true);
-  const [isSecurityOpen, setIsSecurityOpen] = useState(false);
   const [isActivityOpen, setIsActivityOpen] = useState(false);
   const [isReviewsOpen, setIsReviewsOpen] = useState(false);
   const [isBookmarksOpen, setIsBookmarksOpen] = useState(false);
@@ -125,26 +124,10 @@ export default function OwnerPersonalPreferences({ onChangePassword }) {
       {isSettingsOpen && (
         <div className="owner-preferences-body">
           <p className="owner-preferences-description">
-            Manage your account security, recent activity history, community feedback, and personal bookmarks.
+            Manage your recent activity history, community feedback, and personal bookmarks.
           </p>
 
           <div className="owner-preferences-options">
-            <PreferenceSection
-              title="Account Security"
-              icon="/Icons/shield.svg"
-              badge="Argon2id Hash"
-              isOpen={isSecurityOpen}
-              onToggle={() => setIsSecurityOpen((open) => !open)}
-            >
-              <p>
-                Your account is protected by a username and password stored as a salted Argon2id hash on this server.
-                Choose a long, unique password.
-              </p>
-              <button type="button" className="owner-preferences-action" onClick={onChangePassword}>
-                Change Password
-              </button>
-            </PreferenceSection>
-
             <PreferenceSection
               title="Recent Activity Log"
               icon="/Icons/recent-activity-header-darkgreen.svg"

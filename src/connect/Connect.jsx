@@ -367,45 +367,29 @@ export default function Connect() {
         zipCode={zipCode}
         onZipCodeChange={handleZipCodeChange}
       />
-      {/* ── HEADER ── */}
-      <header className="connect-header">
-        <div className="connect-header-titles">
-          <h1 className="connect-title">Chapter House</h1>
-        </div>
-
-        <div className="connect-header-actions">
-          <button
-            type="button"
-            className="btn-header-rules"
-            onClick={() => window.dispatchEvent(new CustomEvent('open_rules_modal'))}
-            title="Read Rules & Philippine Legal Compliance (18+)"
-          >
-            <img src="/Icons/shield.svg" alt="" style={{ width: 16, height: 16 }} />
-            <span>Rules (18+)</span>
-          </button>
-
-          {matchState === 'CONNECTED' && (
-            <>
-              <button
-                type="button"
-                className="btn-header-danger"
-                onClick={handleSkipToNext}
-                title="End conversation and skip"
-              >
-                Skip
-              </button>
-              <button
-                type="button"
-                className="btn-header-icon"
-                onClick={() => setShowReportModal(true)}
-                aria-label="Report or Block Peer"
-              >
-                <img src="/Icons/report.svg" alt="Report" style={{ width: 24, height: 24 }} />
-              </button>
-            </>
-          )}
-        </div>
-      </header>
+      {/* ── Active Chat Controls (only when connected) ── */}
+      {matchState === 'CONNECTED' && (
+        <header className="connect-header">
+          <div className="connect-header-actions" style={{ marginLeft: 'auto' }}>
+            <button
+              type="button"
+              className="btn-header-danger"
+              onClick={handleSkipToNext}
+              title="End conversation and skip"
+            >
+              Skip
+            </button>
+            <button
+              type="button"
+              className="btn-header-icon"
+              onClick={() => setShowReportModal(true)}
+              aria-label="Report or Block Peer"
+            >
+              <img src="/Icons/report.svg" alt="Report" style={{ width: 24, height: 24 }} />
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Matchmaking Lobby (When IDLE or SEARCHING) */}
       {(matchState === 'IDLE' || matchState === 'SEARCHING') && (

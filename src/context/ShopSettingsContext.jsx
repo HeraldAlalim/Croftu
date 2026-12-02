@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS = {
   // Staff PIN Protection (Optional Security)
   pinEnabled: false,            // Enable/disable 4-to-6 digit security PIN
   staffPin: '',
-  protectedPages: ['monitoring', 'analytics', 'pos-staff'], // Page keys guarded by PIN
+  protectedPages: ['monitoring', 'analytics', 'pos-staff', 'discount'], // Page & feature keys guarded by PIN
   
   // Operational Preferences
   operatingMode: 'OPEN',        // 'OPEN' | 'BUSY' | 'PAUSED'
@@ -91,10 +91,10 @@ export function ShopSettingsProvider({ children }) {
 
   // Check if a page requires PIN and whether it's currently unlocked
   const isPageLocked = useCallback((pageKey) => {
-    if (!settings.pinEnabled) return false;
+    if (!settings.pinEnabled || !settings.staffPin) return false;
     if (!settings.protectedPages.includes(pageKey)) return false;
     return !unlockedPages.includes(pageKey);
-  }, [settings.pinEnabled, settings.protectedPages, unlockedPages]);
+  }, [settings.pinEnabled, settings.staffPin, settings.protectedPages, unlockedPages]);
 
   // Unlock a specific page for this session after valid PIN
   const unlockPageWithPin = useCallback((pageKey, inputPin) => {

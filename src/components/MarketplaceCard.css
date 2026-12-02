@@ -64,9 +64,29 @@
   transform: scale(1.04);
 }
 
-.marketplace-card-badge {
+.marketplace-ai-test-badge {
   position: absolute;
   top: 10px;
+  left: 10px;
+  background: rgba(31, 39, 27, 0.88);
+  backdrop-filter: blur(6px);
+  color: #FFF7E8;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm, 6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 2;
+}
+
+.marketplace-card-badge {
+  position: absolute;
+  bottom: 10px;
   left: 10px;
   background: rgba(46, 56, 37, 0.88);
   backdrop-filter: blur(4px);

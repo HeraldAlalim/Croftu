@@ -2,8 +2,6 @@
    DashboardShell — Book-inspired cream dashboard
    ════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:wght@100..900&family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap');
-
 /* ── Design tokens ── */
 :root {
   --ds-cream:        #FFF7E8;
@@ -204,11 +202,27 @@
   opacity: 0.5;
 }
 
+.ds-nav-groups {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ds-nav-group-title {
+  margin: 0 24px 6px;
+  font-family: var(--ds-font-ui);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ds-green-accent);
+}
+
 .ds-nav-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  flex: 1;
 }
 
 .ds-nav-list li {

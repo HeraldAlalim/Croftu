@@ -53,11 +53,9 @@ export default function POSCustomer() {
     <section className="dp-page">
       <header className="dp-page-header">
         <div>
-          <p className="dp-eyebrow">POS Customer</p>
-          <h1>Self Order</h1>
-          <p>Select an active listing, review the total, and complete payment.</p>
+          <p className="dp-eyebrow">Daily Operations</p>
+          <h1>Customer POS</h1>
         </div>
-        <span className="dp-pill success">Live sync enabled</span>
       </header>
 
       {message && <div className={`dp-alert ${message.startsWith('Success:') ? '' : 'error'}`}>{message}</div>}
@@ -104,7 +102,6 @@ export default function POSCustomer() {
             </div>
           ))}
           {!cart.length && <p className="dp-muted">Tap an item to start.</p>}
-          <p className="dp-muted" style={{ marginTop: 8 }}>A unique order ID is generated when you place the order.</p>
 
           <button type="button" className={`dp-discount-btn${discount ? ' applied' : ''}`} onClick={() => setShowDiscount(true)}>
             {discount ? <><span className="ui-icon ui-icon-check" aria-hidden="true" /> {discount.label} discount applied</> : 'Discount'}

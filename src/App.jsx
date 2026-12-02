@@ -4,10 +4,13 @@ import { AuthProvider } from './context/AuthContext';
 import { ShopSettingsProvider } from './context/ShopSettingsContext';
 import { OperationsProvider } from './context/OperationsContext';
 import { ReviewsProvider } from './context/ReviewsContext';
+import { ChatProvider } from './context/ChatContext';
 import { useAuth } from './context/AuthContext';
 import DashboardShell from './components/DashboardShell';
+import ChatHub from './components/ChatHub';
 import ErrorBoundary from './components/ErrorBoundary';
 import PilotFeatureUnavailable from './components/PilotFeatureUnavailable';
+import PinProtectedWrapper from './components/PinProtectedWrapper';
 import AgeGateModal from './components/AgeGateModal';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import PrivacyPolicyModal from './components/PrivacyPolicyModal';
@@ -21,8 +24,8 @@ import UserHub from './user/UserHub';
 import UserProfile from './user/UserProfile';
 import OwnerProfile from './owner/OwnerProfile';
 import OwnerSettings from './owner/OwnerSettings';
-import OwnerInfo from './owner/OwnerInfo';
 import OwnerShop from './owner/OwnerShop';
+import OwnerDashboard from './owner/OwnerDashboard';
 import Ingredients from './owner/Ingredients';
 import ShopPage from './owner/ShopPage';
 import DevOverviewDashboard from './dev/DevOverviewDashboard';
@@ -50,6 +53,7 @@ const USER_FRONTEND_PATHS = [
   '/login',
   '/signup',
   '/connect',
+  '/chat',
   '/track',
   '/transaction',
   '/order-monitoring',
@@ -130,26 +134,25 @@ function AdminLayout({ children }) {
 function OwnerDevRoutes() {
   return (
     <Routes>
-      {/* ── User-facing pages (social feed, food, etc.) ── */}
-      <Route path="/" element={<Food />} />
-      <Route path="/social" element={<Navigate to="/owner/shop" replace />} />
+      {/* ── Owner default landing & public marketplace previews ── */}
+      <Route path="/" element={<Navigate to="/owner/dashboard" replace />} />
+      <Route path="/social" element={<Navigate to="/owner/dashboard" replace />} />
       <Route path="/food"          element={<Food />} />
       <Route path="/product"       element={<Product />} />
       <Route path="/services"      element={<Services />} />
       <Route path="/profile"       element={<UserProfile />} />
       <Route path="/user/profile"  element={<UserProfile />} />
-      <Route path="/connect" element={<Navigate to="/owner/shop" replace />} />
-      <Route path="/track" element={<PilotFeatureUnavailable feature="Order tracking" />} />
-      <Route path="/transaction" element={<PilotFeatureUnavailable feature="Order tracking" />} />
+      <Route path="/connect" element={<Navigate to="/owner/dashboard" replace />} />
 
       {/* ── Owner pages (Settings placed right after Profile) ── */}
+      <Route path="/owner/dashboard"    element={<RoleRoute roles={['Owner']}><PinProtectedWrapper pageKey="dashboard" title="Dashboard Locked"><OwnerDashboard /></PinProtectedWrapper></RoleRoute>} />
       <Route path="/owner/profile"      element={<RoleRoute roles={['Owner']}><OwnerProfile /></RoleRoute>} />
-      <Route path="/owner/settings"     element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
-      <Route path="/settings"           element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
-      <Route path="/owner/information"  element={<RoleRoute roles={['Owner']}><OwnerInfo /></RoleRoute>} />
-      <Route path="/owner/info"         element={<RoleRoute roles={['Owner']}><OwnerInfo /></RoleRoute>} />
-      <Route path="/owner/shop"         element={<RoleRoute roles={['Owner']}><OwnerShop /></RoleRoute>} />
-      <Route path="/ingredients"        element={<RoleRoute roles={['Owner', 'Dev']}><Ingredients /></RoleRoute>} />
+      <Route path="/owner/settings"     element={<RoleRoute roles={['Owner']}><PinProtectedWrapper pageKey="settings" title="Settings Locked"><OwnerSettings /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/settings"           element={<RoleRoute roles={['Owner']}><PinProtectedWrapper pageKey="settings" title="Settings Locked"><OwnerSettings /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/owner/information"  element={<Navigate to="/owner/settings?tab=preferences" replace />} />
+      <Route path="/owner/info"         element={<Navigate to="/owner/settings?tab=preferences" replace />} />
+      <Route path="/owner/shop"         element={<RoleRoute roles={['Owner']}><PinProtectedWrapper pageKey="shop" title="Shop Catalog Locked"><OwnerShop /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/ingredients"        element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="inventory" title="Inventory Locked"><Ingredients /></PinProtectedWrapper></RoleRoute>} />
       <Route path="/shop/:shopEmail"    element={<ShopPage />} />
 
       {/* Verification Queue relocated natively inside Owner Settings */}
@@ -164,20 +167,21 @@ function OwnerDevRoutes() {
       <Route path="/dev/profile"   element={<RoleRoute roles={['Dev']}><DevProfile /></RoleRoute>} />
 
       {/* ── Operations / POS pages ── */}
-      <Route path="/orders"           element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
-      <Route path="/pos-staff"        element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
-      <Route path="/reservation"      element={<RoleRoute roles={['Owner', 'Dev']}><POSCustomer /></RoleRoute>} />
-      <Route path="/pos-reservation"  element={<RoleRoute roles={['Owner', 'Dev']}><ReservationPOS /></RoleRoute>} />
-      <Route path="/pos-customer"     element={<RoleRoute roles={['Owner', 'Dev']}><POSCustomer /></RoleRoute>} />
-      <Route path="/calendar"         element={<RoleRoute roles={['Owner', 'Dev']}><Calendar /></RoleRoute>} />
-      <Route path="/analytics"        element={<RoleRoute roles={['Owner', 'Dev']}><Analytics /></RoleRoute>} />
-      <Route path="/order-monitoring" element={<RoleRoute roles={['Owner', 'Dev']}><OrderMonitoring /></RoleRoute>} />
+      <Route path="/orders"           element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="pos-staff" title="Staff POS Locked"><Orders /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/pos-staff"        element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="pos-staff" title="Staff POS Locked"><Orders /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/reservation"      element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="pos-customer" title="Customer POS Locked"><POSCustomer /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/pos-reservation"  element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="reservation" title="Reservation Locked"><ReservationPOS /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/pos-customer"     element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="pos-customer" title="Customer POS Locked"><POSCustomer /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/calendar"         element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="calendar" title="Calendar Locked"><Calendar /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/analytics"        element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="analytics" title="Analytics Locked"><Analytics /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/order-monitoring" element={<RoleRoute roles={['Owner', 'Dev']}><PinProtectedWrapper pageKey="monitoring" title="Order Monitoring Locked"><OrderMonitoring /></PinProtectedWrapper></RoleRoute>} />
+      <Route path="/chat"             element={<RoleRoute roles={['Owner', 'Dev']}><ChatHub /></RoleRoute>} />
       <Route path="/track"            element={<TransactionTracker />} />
       <Route path="/transaction"      element={<TransactionTracker />} />
 
-      {/* ── Auth pages (reachable even while logged in) ── */}
-      <Route path="/login"  element={<Auth initialMode="login" />} />
-      <Route path="/signup" element={<Auth initialMode="signup" />} />
+      {/* ── Auth pages (redirect logged-in Owner/Dev to their workspace) ── */}
+      <Route path="/login"  element={<Navigate to="/owner/dashboard" replace />} />
+      <Route path="/signup" element={<Navigate to="/owner/dashboard" replace />} />
 
       {/* ── Fallback ── */}
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -243,6 +247,7 @@ function AppShell() {
           <Route path="/profile"      element={<UserProfile />} />
           <Route path="/user/profile" element={<UserProfile />} />
           <Route path="/connect" element={<Connect />} />
+          <Route path="/chat" element={<ChatHub />} />
           <Route path="/track" element={<TransactionTracker />} />
           <Route path="/transaction" element={<TransactionTracker />} />
           <Route path="/order-monitoring" element={<OrderMonitoring />} />
@@ -267,6 +272,7 @@ function AppShell() {
         <Routes>
           <Route path="/user" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><UserHub /></RoleRoute>} />
           <Route path="/connect" element={<Connect />} />
+          <Route path="/chat" element={<ChatHub />} />
           <Route path="/track" element={<PilotFeatureUnavailable feature="Order tracking" />} />
           <Route path="/transaction" element={<PilotFeatureUnavailable feature="Order tracking" />} />
           <Route path="/shop/:shopEmail" element={<ShopPage />} />
@@ -287,10 +293,12 @@ export default function App() {
           <HashRouter>
             <OperationsProvider>
               <ReviewsProvider>
-                <AppShell />
-                <AgeGateModal />
-                <CookieConsentBanner />
-                <PrivacyPolicyModal />
+                <ChatProvider>
+                  <AppShell />
+                  <AgeGateModal />
+                  <CookieConsentBanner />
+                  <PrivacyPolicyModal />
+                </ChatProvider>
               </ReviewsProvider>
             </OperationsProvider>
           </HashRouter>

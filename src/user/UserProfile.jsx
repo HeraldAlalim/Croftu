@@ -567,7 +567,7 @@ export default function UserProfile({ isOwnerView = false }) {
   if (!user) {
     return (
       <div className="book-app-page profile-tab-page">
-        <TopNav />
+        {!isOwnerView && <TopNav />}
         <main className="profile-stage-auth">
           <div className="profile-auth-card">
             
@@ -766,7 +766,7 @@ export default function UserProfile({ isOwnerView = false }) {
 
   return (
     <div className="book-app-page profile-tab-page">
-      <TopNav />
+      {!isOwnerView && user?.role !== 'Owner' && <TopNav />}
       <main className="profile-stage-expanded">
         <div className="profile-dashboard-container">
           

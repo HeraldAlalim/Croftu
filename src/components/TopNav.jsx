@@ -7,6 +7,7 @@ import {
   ShoppingBag,
   Wrench,
   Link2,
+  MessageCircle,
   Search,
   User,
   LogIn,
@@ -62,6 +63,9 @@ export default function TopNav({
     { to: '/product', label: 'Product', icon: <ShoppingBag size={16} strokeWidth={2} /> },
     { to: '/services', label: 'Services', icon: <Wrench size={16} strokeWidth={2} /> },
     { to: '/connect', label: 'Connect', icon: <Link2 size={16} strokeWidth={2} /> },
+    ...(user && user?.role !== 'Owner'
+      ? [{ to: '/chat', label: 'Chat', icon: <MessageCircle size={16} strokeWidth={2} /> }]
+      : []),
   ];
 
   const visibleNavLinks =
