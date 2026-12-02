@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
 import CategoryScroller from '../components/CategoryScroller';
 import MarketplaceCard from '../components/MarketplaceCard';
+import BetaSampleBanner from '../components/BetaSampleBanner';
 import { getStoredZipCode, setStoredZipCode } from '../utils/location';
 import './Food.css';
 
@@ -233,6 +234,7 @@ export default function Food() {
           </div>
 
           {/* Food Cards Grid */}
+          <BetaSampleBanner />
           <div className="marketplace-card-grid">
             {filteredItems.map((item) => (
               <MarketplaceCard

@@ -64,6 +64,11 @@ export default function TopNav({
     { to: '/connect', label: 'Connect', icon: <Link2 size={16} strokeWidth={2} /> },
   ];
 
+  const visibleNavLinks =
+    user?.role === 'Owner'
+      ? NAV_LINKS.filter((link) => link.to !== '/social' && link.to !== '/connect')
+      : NAV_LINKS;
+
   const handleLogout = () => {
     setUserMenuOpen(false);
     logout();
@@ -81,7 +86,7 @@ export default function TopNav({
 
         {/* ─── Desktop nav links ──────────────────────────── */}
         <nav className="top-nav-links" aria-label="Main navigation">
-          {NAV_LINKS.map(({ to, label, icon, end }) => (
+          {visibleNavLinks.map(({ to, label, icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -225,7 +230,7 @@ export default function TopNav({
           id="top-nav-mobile-menu"
           aria-label="Mobile navigation"
         >
-          {NAV_LINKS.map(({ to, label, icon, end }) => (
+          {visibleNavLinks.map(({ to, label, icon, end }) => (
             <NavLink
               key={to}
               to={to}

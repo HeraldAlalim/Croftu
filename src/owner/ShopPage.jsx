@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getShopProfile } from '../utils/shopData';
 import { getLocationByZip } from '../utils/location';
 import BipolarRating from '../components/BipolarRating';
+import BetaSampleBanner from '../components/BetaSampleBanner';
 import './ShopPage.css';
 
 export default function ShopPage() {
@@ -258,6 +259,9 @@ export default function ShopPage() {
           </div>
 
           {/* Offerings Grid */}
+          {(shop.slug === 'grandmas-kitchen' || shop.slug === 'artisan-crafts' || shop.slug === 'serene-retreat') && (
+            <BetaSampleBanner />
+          )}
           <div className="shop-offerings-grid">
             {filteredOfferings.map((item) => {
               const themeClass =

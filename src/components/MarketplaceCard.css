@@ -127,6 +127,16 @@
   margin: 0;
 }
 
+.card-sample-note {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.66rem;
+  font-weight: 400;
+  color: var(--color-text-muted, #57654F);
+  opacity: 0.85;
+  line-height: 1.3;
+  margin: 2px 0 0;
+}
+
 /* Price Row & Footer (Saved/Comment on left, Discover CTA on right) */
 .card-price-row {
   margin-top: auto;

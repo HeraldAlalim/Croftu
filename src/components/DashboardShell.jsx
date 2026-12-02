@@ -6,7 +6,6 @@ import './DashboardShell.css';
 
 /** Operational links shown only to Owner accounts. */
 const OWNER_OPERATION_LINKS = [
-  { label: 'SOCIALS',            to: '/social' },
   { label: 'SHOP',               to: '/owner/shop' },
   { label: 'STAFF POS',          to: '/pos-staff' },
   { label: 'RESERVATION',        to: '/pos-reservation' },

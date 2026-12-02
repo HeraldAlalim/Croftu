@@ -132,13 +132,13 @@ function OwnerDevRoutes() {
     <Routes>
       {/* ── User-facing pages (social feed, food, etc.) ── */}
       <Route path="/" element={<Food />} />
-      <Route path="/social" element={<Home />} />
+      <Route path="/social" element={<Navigate to="/owner/shop" replace />} />
       <Route path="/food"          element={<Food />} />
       <Route path="/product"       element={<Product />} />
       <Route path="/services"      element={<Services />} />
       <Route path="/profile"       element={<UserProfile />} />
       <Route path="/user/profile"  element={<UserProfile />} />
-      <Route path="/connect" element={<Connect />} />
+      <Route path="/connect" element={<Navigate to="/owner/shop" replace />} />
       <Route path="/track" element={<PilotFeatureUnavailable feature="Order tracking" />} />
       <Route path="/transaction" element={<PilotFeatureUnavailable feature="Order tracking" />} />
 

@@ -1,0 +1,35 @@
+.beta-sample-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px;
+  margin: 0 0 14px;
+  border-radius: 10px;
+  background-color: rgba(46, 56, 37, 0.06);
+  border: 1px solid rgba(46, 56, 37, 0.14);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--color-forest, #2E3825);
+  box-sizing: border-box;
+}
+
+.beta-sample-badge {
+  background-color: var(--color-forest, #2E3825);
+  color: #FFF7E8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.beta-sample-text {
+  font-weight: 500;
+  text-align: center;
+}
