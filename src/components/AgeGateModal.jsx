@@ -72,52 +72,52 @@ export default function AgeGateModal() {
 
   if (!isOpen) return null;
 
+  const isWelcomeView = !isReviewMode && !isDenied && step === 'welcome';
+
   return (
     <div
-      className="age-gate-backdrop"
+      className={`age-gate-backdrop${isWelcomeView ? ' age-gate-backdrop--welcome' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="age-gate-title"
       onClick={handleCloseReview}
     >
       <div
-        className={`age-gate-modal${!isReviewMode && !isDenied && step === 'welcome' ? ' age-gate-modal--welcome' : ''}`}
+        className={`age-gate-modal${isWelcomeView ? ' age-gate-modal--welcome' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {!isReviewMode && !isDenied && step === 'welcome' ? (
+        {isWelcomeView ? (
           <div className="age-gate-welcome">
-            <div className="age-gate-welcome-logo-wrap">
-              <img
-                src={logoSrc}
-                alt="Brand Logo"
-                className="age-gate-welcome-logo"
-                onError={() => {
-                  if (logoSrc !== '/favicon.svg') setLogoSrc('/favicon.svg');
-                }}
-              />
-            </div>
+            <img
+              src={logoSrc}
+              alt="Croftu Logo"
+              className="age-gate-welcome-logo"
+              onError={() => {
+                if (logoSrc !== '/favicon.svg') setLogoSrc('/favicon.svg');
+              }}
+            />
             <h2 id="age-gate-title" className="age-gate-welcome-title">
-              Welcome
+              Welcome!
             </h2>
             <p className="age-gate-welcome-subtitle">
-              Discover local food, products, services, and community conversations.
+              A place to satisfy your cravings, unwind, and explore new things.
             </p>
             <div className="age-gate-welcome-actions">
               <button
                 type="button"
-                className="age-gate-btn-primary"
+                className="age-gate-welcome-cta"
                 onClick={() => setStep('rules')}
                 id="age-gate-next-btn"
               >
-                Next
+                Get started
               </button>
               <button
                 type="button"
-                className="age-gate-btn-secondary"
+                className="age-gate-welcome-login"
                 onClick={handleGoToLogin}
                 id="age-gate-login-btn"
               >
-                Login
+                Already have an account? <span>Login</span>
               </button>
             </div>
           </div>
