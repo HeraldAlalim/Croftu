@@ -6,7 +6,7 @@ export const AGE_DECLARATION_KEY = 'tt_age_rules_acknowledged_v2';
 
 export default function AgeGateModal() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [step, setStep] = useState('welcome'); // 'welcome' | 'rules'
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isDenied, setIsDenied] = useState(false);
@@ -14,19 +14,6 @@ export default function AgeGateModal() {
   const [logoSrc, setLogoSrc] = useState('/image/logo.svg');
 
   useEffect(() => {
-    try {
-      const acknowledged = localStorage.getItem(AGE_DECLARATION_KEY);
-      if (!acknowledged) {
-        setIsOpen(true);
-        setStep('welcome');
-        setIsReviewMode(false);
-      }
-    } catch {
-      setIsOpen(true);
-      setStep('welcome');
-      setIsReviewMode(false);
-    }
-
     const handleOpenReview = () => {
       setIsDenied(false);
       setIsReviewMode(true);
