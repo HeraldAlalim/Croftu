@@ -24,7 +24,7 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 20px;
-  height: 64px;
+  height: 70px;
 }
 
 /* ── Brand ────────────────────────────────────────────────────────────────── */
@@ -38,9 +38,9 @@
 }
 
 .top-nav-brand-logo {
-  height: 54px;
+  height: 64px;
   width: auto;
-  max-width: 210px;
+  max-width: 240px;
   object-fit: contain;
   display: block;
 }

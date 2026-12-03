@@ -55,7 +55,7 @@
 }
 
 .age-gate-modal--welcome {
-  max-width: 520px;
+  max-width: 620px;
   max-height: none;
   background: transparent;
   border: none;
@@ -74,9 +74,9 @@
 }
 
 .age-gate-welcome-logo {
-  width: min(360px, 84vw);
+  width: min(480px, 90vw);
   height: auto;
-  max-height: 240px;
+  max-height: 310px;
   object-fit: contain;
   display: block;
 }
