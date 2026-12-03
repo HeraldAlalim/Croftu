@@ -211,10 +211,10 @@ export default function AgeGateModal() {
                       <span className="age-rule-icon">🚫</span>
                       <span className="age-rule-title">2. Zero Tolerance: Sexual Content & Harassment</span>
                     </div>
-                    <span className="age-rule-citation">RA 11313 & RA 11930</span>
+                    <span className="age-rule-citation">Zero Tolerance</span>
                   </div>
                   <p className="age-rule-desc">
-                    Strictly <strong>NO sexually explicit (NSFW) material</strong>, sexual solicitations, or lewd remarks anywhere on the site or in Connect chat. Under the <em>Safe Spaces Act (Bawal Bastos Law, RA 11313)</em> and anti-OSAEC regulations (RA 11930 / RA 9775), offenders face immediate permanent bans and law enforcement reporting.
+                    Strictly <strong>NO sexually explicit (NSFW) material</strong>, sexual solicitations, or lewd remarks anywhere on the site or in Connect chat. Offenders face immediate permanent bans and reporting.
                   </p>
                 </div>
 
@@ -228,7 +228,7 @@ export default function AgeGateModal() {
                     <span className="age-rule-citation">Community Core</span>
                   </div>
                   <p className="age-rule-desc">
-                    TastyTeasy actively celebrates community discoveries! You are <strong>fully encouraged to discuss, review, and recommend delicious food, artisan products, and local services</strong> across the website and in Connect chats.
+                    Community discoveries are actively celebrated! You are <strong>fully encouraged to discuss, review, and recommend delicious food, artisan products, and local services</strong> across the website and in Connect chats.
                   </p>
                 </div>
 
@@ -239,10 +239,10 @@ export default function AgeGateModal() {
                       <span className="age-rule-icon">🛍️</span>
                       <span className="age-rule-title">4. Fair Trade & Consumer Protection</span>
                     </div>
-                    <span className="age-rule-citation">RA 7394 & RA 8792</span>
+                    <span className="age-rule-citation">Fair Trade</span>
                   </div>
                   <p className="age-rule-desc">
-                    Under the <em>Consumer Act of the Philippines (RA 7394)</em> and the <em>E-Commerce Act (RA 8792)</em>, all food, product, and service discussions must be genuine and lawful. Fake reviews, counterfeit items, misleading claims, or fraudulent transactions are strictly prohibited.
+                    All food, product, and service discussions must be genuine and lawful. Fake reviews, counterfeit items, misleading claims, or fraudulent transactions are strictly prohibited.
                   </p>
                 </div>
 
@@ -253,10 +253,10 @@ export default function AgeGateModal() {
                       <span className="age-rule-icon">🛡️</span>
                       <span className="age-rule-title">5. Data Privacy & Anti-Doxxing</span>
                     </div>
-                    <span className="age-rule-citation">RA 10173</span>
+                    <span className="age-rule-citation">Privacy</span>
                   </div>
                   <p className="age-rule-desc">
-                    Under the <em>Data Privacy Act of 2012 (RA 10173)</em>, protect your personal information. <strong>Never share or demand</strong> real full names, residential addresses, personal mobile numbers, social media handles, or GCash / bank account details with strangers.
+                    Protect your personal information. <strong>Never share or demand</strong> real full names, residential addresses, personal mobile numbers, social media handles, or GCash / bank account details with strangers.
                   </p>
                 </div>
 
@@ -265,12 +265,12 @@ export default function AgeGateModal() {
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
                       <span className="age-rule-icon">⚖️</span>
-                      <span className="age-rule-title">6. Cybercrime & Anti-Defamation</span>
+                      <span className="age-rule-title">6. Respect & Anti-Harassment</span>
                     </div>
-                    <span className="age-rule-citation">RA 10175</span>
+                    <span className="age-rule-citation">Safety</span>
                   </div>
                   <p className="age-rule-desc">
-                    Under the <em>Cybercrime Prevention Act of 2012 (RA 10175)</em>, online libel, stalking, intimidation, extortion, discriminatory slurs, and cyber-bullying are strictly prohibited and punishable by law.
+                    Online defamation, stalking, intimidation, extortion, discriminatory slurs, and cyber-bullying are strictly prohibited.
                   </p>
                 </div>
 
@@ -279,9 +279,9 @@ export default function AgeGateModal() {
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
                       <span className="age-rule-icon">🛑</span>
-                      <span className="age-rule-title">7. Anti-Fraud & Illegal Gambling</span>
+                      <span className="age-rule-title">7. Anti-Fraud & Prohibited Activities</span>
                     </div>
-                    <span className="age-rule-citation">PD 1602 & RA 8792</span>
+                    <span className="age-rule-citation">Prohibited</span>
                   </div>
                   <p className="age-rule-desc">
                     Financial scams, phishing, spamming, counterfeit schemes, or promotion of illegal gambling and regulated substances are strictly forbidden.

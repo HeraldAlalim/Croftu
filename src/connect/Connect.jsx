@@ -397,7 +397,7 @@ export default function Connect() {
         {
           id: createMessageId('sys-warn'),
           isSystem: true,
-          text: 'Message Blocked: Sexual content and solicitations are strictly prohibited under Philippine Safe Spaces Act (RA 11313) and platform rules.',
+          text: 'Message Blocked: Sexual content and solicitations are strictly prohibited under platform rules.',
         },
       ]);
       return;
@@ -648,7 +648,7 @@ export default function Connect() {
               <div className="connect-rules-list">
                 <div className="connect-rule-pill-row">
                   <div>
-                    <strong>No Sexual or NSFW Content (RA 11313 Safe Spaces Act):</strong> Zero tolerance for sexual advances, lewd messages, or adult content. Offenders face instant bans and reporting.
+                    <strong>No Sexual or NSFW Content:</strong> Zero tolerance for sexual advances, lewd messages, or adult content. Offenders face instant bans and reporting.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
@@ -658,17 +658,17 @@ export default function Connect() {
                 </div>
                 <div className="connect-rule-pill-row">
                   <div>
-                    <strong>Fair Trade & Anti-Scam (RA 7394 & RA 8792):</strong> Commercial discussions must be authentic and lawful. Counterfeits, scams, and deceptive solicitations are strictly forbidden.
+                    <strong>Fair Trade &amp; Anti-Scam:</strong> Commercial discussions must be authentic and lawful. Counterfeits, scams, and deceptive solicitations are strictly forbidden.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
                   <div>
-                    <strong>Data Privacy & Anti-Doxxing (RA 10173):</strong> Protect your identity. Never exchange personal phone numbers, social media, or GCash/bank account details.
+                    <strong>Data Privacy &amp; Anti-Doxxing:</strong> Protect your identity. Never exchange personal phone numbers, social media, or GCash/bank account details.
                   </div>
                 </div>
                 <div className="connect-rule-pill-row">
                   <div>
-                    <strong>No Cyber-Bullying or Defamation (RA 10175):</strong> Harassment, threats, and cyber-libel are illegal under Philippine cybercrime laws.
+                    <strong>No Cyber-Bullying or Defamation:</strong> Harassment, threats, and cyber-libel are strictly prohibited.
                   </div>
                 </div>
               </div>
@@ -709,7 +709,7 @@ export default function Connect() {
           <div className="connect-chat-safety-bar">
             <div className="connect-chat-safety-text">
               <span>
-                <strong>18+ Safe Chat:</strong> Food, Products &amp; Services welcomed · No sexual content · RA 11313 &amp; RA 10175 apply
+                <strong>18+ Safe Chat:</strong> Food, Products &amp; Services welcomed · No sexual content · House Rules apply
               </span>
             </div>
             <button
@@ -887,16 +887,16 @@ export default function Connect() {
 
             <div className="report-reasons-group">
               <label>
-                <input type="radio" name="reason" defaultChecked /> Sexual content, harassment, or lewd remarks (RA 11313 Safe Spaces Act)
+                <input type="radio" name="reason" defaultChecked /> Sexual content, harassment, or lewd remarks
               </label>
               <label>
-                <input type="radio" name="reason" /> Fraud, counterfeit items, scam, or deceptive sales (RA 8792)
+                <input type="radio" name="reason" /> Fraud, counterfeit items, scam, or deceptive sales
               </label>
               <label>
-                <input type="radio" name="reason" /> Doxxing, asking for personal phone, or financial/GCash details (RA 10173)
+                <input type="radio" name="reason" /> Doxxing, asking for personal phone, or financial/GCash details
               </label>
               <label>
-                <input type="radio" name="reason" /> Cyber-bullying, defamation, slurs, or threats (RA 10175)
+                <input type="radio" name="reason" /> Cyber-bullying, defamation, slurs, or threats
               </label>
               <label>
                 <input type="radio" name="reason" /> Spam, scam, or fraudulent behavior
