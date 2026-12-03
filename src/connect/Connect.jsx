@@ -637,11 +637,11 @@ export default function Connect() {
               </div>
             )}
 
-            {/* Chapter House Rules & Philippine Legal Compliance Box */}
+            {/* Chapter House Rules Box */}
             <div className="connect-rules-card">
               <div className="connect-rules-card-header">
                 <h3 className="connect-rules-card-title">
-                  Chapter House Rules & Philippine Law
+                  Chapter House Rules
                 </h3>
                 <span className="connect-ph-law-tag">18+ Only · Enforced</span>
               </div>
