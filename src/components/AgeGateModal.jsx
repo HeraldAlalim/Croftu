@@ -299,7 +299,7 @@ export default function AgeGateModal() {
                     id="age-gate-agree-checkbox"
                   />
                   <span className="age-gate-confirm-text">
-                    I confirm that I am at least 18 years of age and agree to comply strictly with all community rules and Philippine laws.
+                    I confirm that I am at least 18 years of age and agree to follow all house rules.
                   </span>
                 </label>
               )}

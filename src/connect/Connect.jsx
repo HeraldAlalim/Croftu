@@ -388,7 +388,7 @@ export default function Connect() {
     const text = inputText.trim();
     if (!text || peerLeft) return;
 
-    // Philippine Law Compliance & Connect Rules Verification (Strictly No Sexual Content / Harassment)
+    // Connect Rules Verification (Strictly No Sexual Content / Harassment)
     const hasSexualContent = /\b(sex|horny|nsfw|nude|nudes|boobs|penis|vagina|hookup|fck|fuck|blowjob|masturbat|tits|porn)\b/i.test(text);
 
     if (hasSexualContent) {
@@ -674,7 +674,7 @@ export default function Connect() {
               </div>
               <div className="connect-rules-footer-action">
                 <span style={{ fontSize: '0.72rem', color: '#7D8E73' }}>
-                  Comply with all laws to keep this community safe
+                  Follow the house rules to keep this community safe
                 </span>
                 <button
                   type="button"
