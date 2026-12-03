@@ -115,7 +115,7 @@ export default function AgeGateModal() {
           <div>
             <div className="age-gate-badge-row">
               <span className="age-gate-pill-badge">
-                🔞 18+ Self-Declaration
+                18+ Self-Declaration
               </span>
               <span className="age-gate-legal-badge">
                 House Rules
@@ -150,7 +150,6 @@ export default function AgeGateModal() {
         {/* Modal Body */}
         {isDenied ? (
           <div className="age-gate-denied">
-            <div className="age-gate-denied-icon">🚫</div>
             <h3 className="age-gate-denied-title">18+ Age Requirement</h3>
             <p className="age-gate-denied-desc">
               TastyTeasy is intended for adults aged 18 and older. This age check is a self-declaration and does not independently verify a visitor's age.
@@ -176,7 +175,6 @@ export default function AgeGateModal() {
           <>
             <div className="age-gate-body">
               <div className="age-gate-callout">
-                <span className="age-gate-callout-icon">⚖️</span>
                 <div>
                   <strong>Age declaration:</strong> By continuing, you declare that you are at least 18 years old. This website does not independently verify your age.
                 </div>
@@ -194,7 +192,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">🔞</span>
                       <span className="age-rule-title">1. Adult Audience (18+)</span>
                     </div>
                     <span className="age-rule-citation">Mandatory</span>
@@ -208,7 +205,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">🚫</span>
                       <span className="age-rule-title">2. Zero Tolerance: Sexual Content & Harassment</span>
                     </div>
                     <span className="age-rule-citation">Zero Tolerance</span>
@@ -222,7 +218,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">🍲</span>
                       <span className="age-rule-title">3. Food, Products & Services Discussions Welcomed</span>
                     </div>
                     <span className="age-rule-citation">Community Core</span>
@@ -236,7 +231,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">🛍️</span>
                       <span className="age-rule-title">4. Fair Trade & Consumer Protection</span>
                     </div>
                     <span className="age-rule-citation">Fair Trade</span>
@@ -250,7 +244,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">🛡️</span>
                       <span className="age-rule-title">5. Data Privacy & Anti-Doxxing</span>
                     </div>
                     <span className="age-rule-citation">Privacy</span>
@@ -264,7 +257,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">⚖️</span>
                       <span className="age-rule-title">6. Respect & Anti-Harassment</span>
                     </div>
                     <span className="age-rule-citation">Safety</span>
@@ -278,7 +270,6 @@ export default function AgeGateModal() {
                 <div className="age-rule-item">
                   <div className="age-rule-top">
                     <div className="age-rule-title-group">
-                      <span className="age-rule-icon">🛑</span>
                       <span className="age-rule-title">7. Anti-Fraud & Prohibited Activities</span>
                     </div>
                     <span className="age-rule-citation">Prohibited</span>
