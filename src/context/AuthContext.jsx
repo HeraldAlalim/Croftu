@@ -376,6 +376,9 @@ export function AuthProvider({ children }) {
   }, [user?.email]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#/connect')) {
+      return;
+    }
     void publicAccountRequest('/api/accounts/public').then((remoteAccounts) => {
       const publicOwners = remoteAccounts.map(normalizeAccount);
       setAccounts((currentAccounts) => userRef.current?.role === 'Dev'

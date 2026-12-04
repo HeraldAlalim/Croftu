@@ -362,6 +362,9 @@ async def request_limits(request: Request, call_next):
     elif path.startswith('/api/auth/mfa') or path.startswith('/api/accounts/me/deletion-request'):
         limit = 10
         bucket = 'sensitive-account'
+    elif path.startswith('/api/connect/http/'):
+        limit = 180
+        bucket = 'connect-http'
     else:
         limit = GENERAL_API_RATE_LIMIT
         bucket = 'general'

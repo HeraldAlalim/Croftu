@@ -319,9 +319,11 @@ async def connect_ws_endpoint(websocket: WebSocket):
 # HTTP Polling Fallback (for serverless hosts like Vercel without WebSockets)
 # ---------------------------------------------------------------------------
 HTTP_PEER_TTL_SECONDS = 25.0
+_sqlite_fallback_ready = False
 
 
 def _get_db():
+    global _sqlite_fallback_ready
     try:
         from api_service.account_review import database_connection
         from api_service.db_adapter import SQLiteConnectionWrapper, init_sqlite_db
@@ -335,8 +337,10 @@ def _get_db():
         import sqlite3
         from pathlib import Path
         fallback_path = Path("/tmp/connect_fallback.sqlite" if os.getenv("VERCEL", "").strip() == "1" else "database/local_dev.sqlite")
-        fallback_path.parent.mkdir(parents=True, exist_ok=True)
-        init_sqlite_db(fallback_path)
+        if not _sqlite_fallback_ready or not fallback_path.exists():
+            fallback_path.parent.mkdir(parents=True, exist_ok=True)
+            init_sqlite_db(fallback_path)
+            _sqlite_fallback_ready = True
         return SQLiteConnectionWrapper(sqlite3.connect(str(fallback_path), timeout=10))
 
 
