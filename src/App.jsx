@@ -313,10 +313,10 @@ export default function App() {
               <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted, #57654F)' }}>Loading...</div>}>
                 <AppShell />
               </Suspense>
-              <AgeGateModal />
-              <CookieConsentBanner />
-              <PrivacyPolicyModal />
             </RouteAwareProviders>
+            <AgeGateModal />
+            <CookieConsentBanner />
+            <PrivacyPolicyModal />
           </HashRouter>
         </ShopSettingsProvider>
       </AuthProvider>
