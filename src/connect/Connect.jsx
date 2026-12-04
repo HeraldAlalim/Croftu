@@ -712,22 +712,6 @@ export default function Connect() {
       {/* Active Discovery Chat Room */}
       {matchState === 'CONNECTED' && (
         <section className="chat-room-container">
-          {/* Safety & Compliance Sticky Banner */}
-          <div className="connect-chat-safety-bar">
-            <div className="connect-chat-safety-text">
-              <span>
-                <strong>18+ Safe Chat:</strong> Food, Products &amp; Services welcomed · No sexual content · House Rules apply
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn-chat-rules-pill"
-              onClick={() => window.dispatchEvent(new CustomEvent('open_rules_modal'))}
-            >
-              Rules
-            </button>
-          </div>
-
           {/* Peer Meta Bar */}
           <div className="peer-meta-bar">
             <div className="peer-identity">
