@@ -219,14 +219,10 @@ export default function Connect() {
       return;
     }
 
-    let cancelled = false;
-    const scheduleNextPoll = (delayMs) => {
-      if (cancelled || !activeSessionRef.current) return;
-      httpPollTimerRef.current = setTimeout(runPoll, delayMs);
-    };
-
-    const runPoll = async () => {
-      if (cancelled || !activeSessionRef.current || !httpPeerIdRef.current) return;
+    let inFlight = false;
+    httpPollTimerRef.current = setInterval(async () => {
+      if (inFlight || !activeSessionRef.current || !httpPeerIdRef.current) return;
+      inFlight = true;
       try {
         const res = await fetch(
           `/api/connect/http/poll?peerId=${encodeURIComponent(httpPeerIdRef.current)}&after=${lastPollTsRef.current}`,
@@ -243,13 +239,10 @@ export default function Connect() {
         }
       } catch {
         setServerOnline(false);
+      } finally {
+        inFlight = false;
       }
-      const nextDelay = document.hidden ? 4500 : (searchingRef.current ? 2000 : 1500);
-      scheduleNextPoll(nextDelay);
-    };
-
-    httpPollTimerRef.current = setTimeout(runPoll, 1500);
-    return () => { cancelled = true; };
+    }, 1500);
   }, [handleServerMessage, stopHttpPolling]);
 
   // Opens (or re-opens) the WebSocket; automatically falls back to HTTP polling if WebSockets are unsupported (e.g. Vercel).

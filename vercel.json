@@ -3,6 +3,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/connect.py": {
+      "maxDuration": 15
+    },
     "api/index.py": {
       "maxDuration": 30
     }
@@ -26,6 +29,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/connect/(.*)", "destination": "/api/connect.py" },
     { "source": "/api/(.*)", "destination": "/api/index.py" },
     { "source": "/uploads/(.*)", "destination": "/api/index.py" },
     { "source": "/healthz", "destination": "/api/index.py" },
