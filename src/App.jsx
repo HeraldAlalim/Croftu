@@ -287,33 +287,21 @@ function AppShell() {
   );
 }
 
-function RouteAwareProviders({ children }) {
-  const location = useLocation();
-  if (location.pathname === '/connect') {
-    return children;
-  }
-  return (
-    <OperationsProvider>
-      <ReviewsProvider>
-        <ChatProvider>
-          {children}
-        </ChatProvider>
-      </ReviewsProvider>
-    </OperationsProvider>
-  );
-}
-
 export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
         <ShopSettingsProvider>
           <HashRouter>
-            <RouteAwareProviders>
-              <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted, #57654F)' }}>Loading...</div>}>
-                <AppShell />
-              </Suspense>
-            </RouteAwareProviders>
+            <OperationsProvider>
+              <ReviewsProvider>
+                <ChatProvider>
+                  <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted, #57654F)' }}>Loading...</div>}>
+                    <AppShell />
+                  </Suspense>
+                </ChatProvider>
+              </ReviewsProvider>
+            </OperationsProvider>
             <AgeGateModal />
             <CookieConsentBanner />
             <PrivacyPolicyModal />

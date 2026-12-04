@@ -1,12 +1,19 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './AgeGateModal.css';
 
 export const AGE_DECLARATION_KEY = 'tt_age_rules_acknowledged_v2';
 
 export default function AgeGateModal() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(true);
+  const location = useLocation();
+  const [isOpen, setIsOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem(AGE_DECLARATION_KEY) !== 'true';
+    } catch {
+      return true;
+    }
+  });
   const [step, setStep] = useState('welcome'); // 'welcome' | 'rules'
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isDenied, setIsDenied] = useState(false);
@@ -28,16 +35,24 @@ export default function AgeGateModal() {
   const handleConfirmAge = () => {
     if (!hasAgreed && !isReviewMode) return;
     try {
+      sessionStorage.setItem(AGE_DECLARATION_KEY, 'true');
       localStorage.setItem(AGE_DECLARATION_KEY, 'true');
     } catch {
-      // ignore local storage errors
+      // ignore storage errors
     }
     setIsOpen(false);
     setIsDenied(false);
-    navigate('/social');
+    if (location.pathname === '/' || location.pathname === '') {
+      navigate('/social');
+    }
   };
 
   const handleGoToLogin = () => {
+    try {
+      sessionStorage.setItem(AGE_DECLARATION_KEY, 'true');
+    } catch {
+      // ignore storage errors
+    }
     setIsOpen(false);
     setIsDenied(false);
     navigate('/login');
