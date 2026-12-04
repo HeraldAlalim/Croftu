@@ -340,7 +340,15 @@ def _get_db():
         return SQLiteConnectionWrapper(sqlite3.connect(str(fallback_path), timeout=10))
 
 
+_http_tables_ready = False
+_last_prune_at = 0.0
+PRUNE_INTERVAL_SECONDS = 10.0
+
+
 def _ensure_http_tables(conn) -> None:
+    global _http_tables_ready
+    if _http_tables_ready:
+        return
     conn.execute(
         """CREATE TABLE IF NOT EXISTS connect_peers (
                peer_id TEXT PRIMARY KEY,
@@ -367,9 +375,14 @@ def _ensure_http_tables(conn) -> None:
                created_at DOUBLE PRECISION NOT NULL
            )"""
     )
+    _http_tables_ready = True
 
 
 def _prune_stale_http_peers(conn, now: float) -> None:
+    global _last_prune_at
+    if now - _last_prune_at < PRUNE_INTERVAL_SECONDS:
+        return
+    _last_prune_at = now
     cutoff = now - HTTP_PEER_TTL_SECONDS
     stale = conn.execute(
         "SELECT peer_id, partner_id, status FROM connect_peers WHERE last_seen_at < %s",

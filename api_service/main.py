@@ -22,7 +22,6 @@ try:
     import redis
 except ImportError:
     redis = None
-import qrcode
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -543,14 +542,6 @@ def submit_shop_verification(payload: ShopVerificationPayload, session=Depends(c
 
 # ─── SHOP QR CODE & PRINTABLE PDF GENERATION ENDPOINTS ───
 # Shops are addressed by their public share_slug; owner e-mail addresses are never used in URLs.
-try:
-    from qr_service.pdf_generator import generate_shop_qr_pdf
-except ImportError:
-    try:
-        from pdf_generator import generate_shop_qr_pdf
-    except ImportError:
-        generate_shop_qr_pdf = None
-
 _vercel_prod_host = os.getenv('VERCEL_PROJECT_PRODUCTION_URL', '').strip()
 _default_public_url = f'https://{_vercel_prod_host}' if (IS_VERCEL and _vercel_prod_host) else 'http://localhost:5173'
 PUBLIC_APP_URL = os.getenv('PUBLIC_APP_URL', _default_public_url).rstrip('/')
@@ -579,6 +570,7 @@ def _shop_for_slug(slug: str) -> dict:
 
 @app.get('/api/qr/{slug}')
 def api_shop_qr(slug: str):
+    import qrcode
     shop = _shop_for_slug(slug)
     image = qrcode.make(get_qr_target(shop['share_slug']))
     buf = io.BytesIO()
@@ -588,6 +580,13 @@ def api_shop_qr(slug: str):
 
 @app.get('/api/qr-pdf/{slug}')
 def api_shop_qr_pdf(slug: str, identity: dict = Depends(approved_identity)):
+    try:
+        from qr_service.pdf_generator import generate_shop_qr_pdf
+    except ImportError:
+        try:
+            from pdf_generator import generate_shop_qr_pdf
+        except ImportError:
+            generate_shop_qr_pdf = None
     if not generate_shop_qr_pdf:
         return JSONResponse({'detail': 'PDF generator unavailable'}, status_code=500)
     shop = _shop_for_slug(slug)

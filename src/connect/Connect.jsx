@@ -219,30 +219,44 @@ export default function Connect() {
       return;
     }
 
-    httpPollTimerRef.current = setInterval(async () => {
-      if (!activeSessionRef.current || !httpPeerIdRef.current) return;
+    let cancelled = false;
+    const scheduleNextPoll = (delayMs) => {
+      if (cancelled || !activeSessionRef.current) return;
+      httpPollTimerRef.current = setTimeout(runPoll, delayMs);
+    };
+
+    const runPoll = async () => {
+      if (cancelled || !activeSessionRef.current || !httpPeerIdRef.current) return;
       try {
         const res = await fetch(
           `/api/connect/http/poll?peerId=${encodeURIComponent(httpPeerIdRef.current)}&after=${lastPollTsRef.current}`,
         );
-        if (!res.ok) return;
-        setServerOnline(true);
-        const data = await res.json();
-        for (const ev of data.events || []) {
-          if (ev.timestamp && ev.timestamp > lastPollTsRef.current) {
-            lastPollTsRef.current = ev.timestamp;
+        if (res.ok) {
+          setServerOnline(true);
+          const data = await res.json();
+          for (const ev of data.events || []) {
+            if (ev.timestamp && ev.timestamp > lastPollTsRef.current) {
+              lastPollTsRef.current = ev.timestamp;
+            }
+            handleServerMessage(JSON.stringify(ev));
           }
-          handleServerMessage(JSON.stringify(ev));
         }
       } catch {
         setServerOnline(false);
       }
-    }, 1200);
+      const nextDelay = document.hidden ? 4500 : (searchingRef.current ? 2000 : 1500);
+      scheduleNextPoll(nextDelay);
+    };
+
+    httpPollTimerRef.current = setTimeout(runPoll, 1500);
+    return () => { cancelled = true; };
   }, [handleServerMessage, stopHttpPolling]);
 
   // Opens (or re-opens) the WebSocket; automatically falls back to HTTP polling if WebSockets are unsupported (e.g. Vercel).
   const openSocket = useCallback(() => {
-    if (transportRef.current === 'http') {
+    const isVercelHost = typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
+    if (transportRef.current === 'http' || (isVercelHost && !import.meta.env.VITE_CONNECT_WS_URL)) {
+      transportRef.current = 'http';
       startHttpPolling();
       return;
     }

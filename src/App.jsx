@@ -1,4 +1,5 @@
 import './App.css';
+import { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ShopSettingsProvider } from './context/ShopSettingsContext';
@@ -7,38 +8,39 @@ import { ReviewsProvider } from './context/ReviewsContext';
 import { ChatProvider } from './context/ChatContext';
 import { useAuth } from './context/AuthContext';
 import DashboardShell from './components/DashboardShell';
-import ChatHub from './components/ChatHub';
 import ErrorBoundary from './components/ErrorBoundary';
 import PilotFeatureUnavailable from './components/PilotFeatureUnavailable';
 import PinProtectedWrapper from './components/PinProtectedWrapper';
 import AgeGateModal from './components/AgeGateModal';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import PrivacyPolicyModal from './components/PrivacyPolicyModal';
-import Food from './food/Food';
-import Home from './home/Home';
-import Connect from './connect/Connect';
-import Services from './services/Services';
-import Product from './product/Product';
-import Auth from './auth/Auth';
-import UserHub from './user/UserHub';
-import UserProfile from './user/UserProfile';
-import OwnerProfile from './owner/OwnerProfile';
-import OwnerSettings from './owner/OwnerSettings';
-import OwnerShop from './owner/OwnerShop';
-import OwnerDashboard from './owner/OwnerDashboard';
-import Ingredients from './owner/Ingredients';
-import ShopPage from './owner/ShopPage';
-import DevOverviewDashboard from './dev/DevOverviewDashboard';
-import DevDashboard from './dev/DevDashboard';
-import DevUserAccounts from './dev/DevUserAccounts';
-import DevProfile from './dev/DevProfile';
-import Orders from './operations/Orders';
-import Calendar from './operations/Calendar';
-import Analytics from './operations/Analytics';
-import OrderMonitoring from './operations/OrderMonitoring';
-import POSCustomer from './operations/POSCustomer';
-import ReservationPOS from './operations/ReservationPOS';
-import TransactionTracker from './components/TransactionTracker';
+
+const ChatHub = lazy(() => import('./components/ChatHub'));
+const Food = lazy(() => import('./food/Food'));
+const Home = lazy(() => import('./home/Home'));
+const Connect = lazy(() => import('./connect/Connect'));
+const Services = lazy(() => import('./services/Services'));
+const Product = lazy(() => import('./product/Product'));
+const Auth = lazy(() => import('./auth/Auth'));
+const UserHub = lazy(() => import('./user/UserHub'));
+const UserProfile = lazy(() => import('./user/UserProfile'));
+const OwnerProfile = lazy(() => import('./owner/OwnerProfile'));
+const OwnerSettings = lazy(() => import('./owner/OwnerSettings'));
+const OwnerShop = lazy(() => import('./owner/OwnerShop'));
+const OwnerDashboard = lazy(() => import('./owner/OwnerDashboard'));
+const Ingredients = lazy(() => import('./owner/Ingredients'));
+const ShopPage = lazy(() => import('./owner/ShopPage'));
+const DevOverviewDashboard = lazy(() => import('./dev/DevOverviewDashboard'));
+const DevDashboard = lazy(() => import('./dev/DevDashboard'));
+const DevUserAccounts = lazy(() => import('./dev/DevUserAccounts'));
+const DevProfile = lazy(() => import('./dev/DevProfile'));
+const Orders = lazy(() => import('./operations/Orders'));
+const Calendar = lazy(() => import('./operations/Calendar'));
+const Analytics = lazy(() => import('./operations/Analytics'));
+const OrderMonitoring = lazy(() => import('./operations/OrderMonitoring'));
+const POSCustomer = lazy(() => import('./operations/POSCustomer'));
+const ReservationPOS = lazy(() => import('./operations/ReservationPOS'));
+const TransactionTracker = lazy(() => import('./components/TransactionTracker'));
 
 // Routes that render the clean book-inspired mobile frontend for
 // guests and regular users (not Owner / Mod).
@@ -294,7 +296,9 @@ export default function App() {
             <OperationsProvider>
               <ReviewsProvider>
                 <ChatProvider>
-                  <AppShell />
+                  <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted, #57654F)' }}>Loading...</div>}>
+                    <AppShell />
+                  </Suspense>
                   <AgeGateModal />
                   <CookieConsentBanner />
                   <PrivacyPolicyModal />
