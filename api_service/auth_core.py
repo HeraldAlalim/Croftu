@@ -37,6 +37,11 @@ if COOKIE_SECURE_VALUE not in {"true", "false"}:
 if IS_PRODUCTION and COOKIE_SECURE_VALUE != "true":
     raise RuntimeError("COOKIE_SECURE=true is required in production.")
 COOKIE_SECURE = COOKIE_SECURE_VALUE == "true"
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "strict").strip().lower()
+if COOKIE_SAMESITE not in {"strict", "lax", "none"}:
+    raise RuntimeError("COOKIE_SAMESITE must be 'strict', 'lax', or 'none'.")
+if COOKIE_SAMESITE == "none" and not COOKIE_SECURE:
+    raise RuntimeError("COOKIE_SECURE=true is required when COOKIE_SAMESITE=none.")
 
 _hasher = PasswordHasher()  # Argon2id with the library's recommended parameters
 DUMMY_HASH = _hasher.hash("timing-equalizer-not-a-real-password")
@@ -183,7 +188,7 @@ def set_session_cookie(response, token: str, max_age: int = SESSION_TTL_SECONDS)
         max_age=max_age,
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="strict",
+        samesite=COOKIE_SAMESITE,
         path="/",
     )
 
@@ -194,7 +199,7 @@ def clear_session_cookie(response) -> None:
         path="/",
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="strict",
+        samesite=COOKIE_SAMESITE,
     )
 
 

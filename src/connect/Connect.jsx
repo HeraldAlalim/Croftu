@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import TopNav from '../components/TopNav';
+import { API_BASE_URL } from '../utils/accountApi';
 import { getStoredZipCode, setStoredZipCode } from '../utils/location';
 import './Connect.css';
 
@@ -12,6 +13,11 @@ const nowLabel = () => new Date().toLocaleTimeString([], { hour: '2-digit', minu
 const buildSocketUrl = () => {
   const custom = import.meta.env.VITE_CONNECT_WS_URL?.trim();
   if (custom) return custom;
+  if (API_BASE_URL) {
+    const cleanBase = API_BASE_URL.replace(/\/+$/, '');
+    const wsBase = cleanBase.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    return `${wsBase}/api/connect/ws`;
+  }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/api/connect/ws`;
 };
@@ -96,7 +102,7 @@ export default function Connect() {
       const peerId = httpPeerIdRef.current;
       if (!peerId) return false;
       if (payload.event === 'chat:message') {
-        fetch('/api/connect/http/send', {
+        fetch(`${API_BASE_URL}/api/connect/http/send`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -109,7 +115,7 @@ export default function Connect() {
         return true;
       }
       if (payload.event === 'match:cancel') {
-        fetch('/api/connect/http/cancel', {
+        fetch(`${API_BASE_URL}/api/connect/http/cancel`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ peerId }),
@@ -198,7 +204,7 @@ export default function Connect() {
     setServerOnline(true);
 
     try {
-      const res = await fetch('/api/connect/http/join', {
+      const res = await fetch(`${API_BASE_URL}/api/connect/http/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -225,7 +231,7 @@ export default function Connect() {
       inFlight = true;
       try {
         const res = await fetch(
-          `/api/connect/http/poll?peerId=${encodeURIComponent(httpPeerIdRef.current)}&after=${lastPollTsRef.current}`,
+          `${API_BASE_URL}/api/connect/http/poll?peerId=${encodeURIComponent(httpPeerIdRef.current)}&after=${lastPollTsRef.current}`,
         );
         if (res.ok) {
           setServerOnline(true);
@@ -318,7 +324,7 @@ export default function Connect() {
       clearTimeout(reconnectTimerRef.current);
       stopHttpPolling();
       if (transportRef.current === 'http' && httpPeerIdRef.current) {
-        fetch('/api/connect/http/cancel', {
+        fetch(`${API_BASE_URL}/api/connect/http/cancel`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ peerId: httpPeerIdRef.current }),

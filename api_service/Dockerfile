@@ -7,13 +7,17 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY api_service/main.py ./main.py
 COPY api_service/auth_core.py ./auth_core.py
 COPY api_service/account_review.py ./account_review.py
+COPY api_service/account_schemas.py ./account_schemas.py
 COPY api_service/community_moderation.py ./community_moderation.py
 COPY api_service/connect_service.py ./connect_service.py
+COPY api_service/field_crypto.py ./field_crypto.py
+COPY api_service/log_redaction.py ./log_redaction.py
 COPY api_service/menu_ocr.py ./menu_ocr.py
+COPY api_service/private_media.py ./private_media.py
 COPY api_service/request_audit.py ./request_audit.py
 COPY api_service/db_adapter.py ./db_adapter.py
 COPY qr_service/pdf_generator.py ./pdf_generator.py
-RUN mkdir -p /app/uploads/images && chown -R appuser /app/uploads
+RUN mkdir -p /app/uploads/images /app/private_uploads && chown -R appuser /app/uploads /app/private_uploads
 USER appuser
 EXPOSE 8000
 # --proxy-headers lets rate limiting see the real client IP forwarded by Caddy.

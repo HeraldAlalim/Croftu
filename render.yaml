@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: croftu-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api_service.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=* --ws-max-size 65536 --ws-max-queue 16
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: CONNECT_ENABLED
+        value: "true"
+      - key: REQUIRE_MFA_FOR_MODERATORS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: croftu-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: croftu-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: croftu-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: croftu-db
+    plan: free
+    databaseName: croftu
+    user: croftu
