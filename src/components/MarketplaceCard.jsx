@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, MessageSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { mediaUrl } from '../utils/formatting';
 import './MarketplaceCard.css';
 
 export default function MarketplaceCard({
@@ -155,10 +156,16 @@ export default function MarketplaceCard({
         {/* Uniform Aspect-Ratio Image Frame */}
         <div className="marketplace-card-image-wrap">
           <img
-            src={image || 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80'}
+            src={mediaUrl(image) || mediaUrl('/image/services/room-rental.svg')}
             alt={title}
             className="marketplace-card-img"
             loading="lazy"
+            onError={(e) => {
+              const fallback = mediaUrl('/image/services/room-rental.svg');
+              if (!e.currentTarget.src.endsWith('/image/services/room-rental.svg')) {
+                e.currentTarget.src = fallback;
+              }
+            }}
           />
 
           {/* AI Test Only Badge (mirrors Verified Shop badge) */}
@@ -253,7 +260,7 @@ export default function MarketplaceCard({
             <div className="comments-dialog-header">
               <div className="comments-item-preview">
                 <img
-                  src={image || 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80'}
+                  src={mediaUrl(image) || mediaUrl('/image/services/room-rental.svg')}
                   alt={title}
                   className="comments-item-thumb"
                 />
