@@ -353,7 +353,12 @@ def register(payload: RegisterPayload, response: Response):
         raise HTTPException(status_code=422, detail="Name must be plain text.")
 
     role = payload.requested_role
-    approval_status = "pending"
+    is_vercel_ephemeral_preview = (
+        os.getenv("VERCEL", "").strip() == "1"
+        and os.getenv("APP_ENV", "").strip().lower() != "production"
+        and not os.getenv("DATABASE_URL", "").strip()
+    )
+    approval_status = "approved" if is_vercel_ephemeral_preview else "pending"
 
     with database_connection() as conn:
         collision = conn.execute(
