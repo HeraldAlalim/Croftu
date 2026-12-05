@@ -334,7 +334,9 @@ def get_resilient_db_connection():
             parameters["password"] = password
         return psycopg.connect(**parameters, row_factory=dict_row)
     except Exception as error:
-        if os.getenv("APP_ENV", "").strip().lower() != "development":
+        app_env = os.getenv("APP_ENV", "").strip().lower()
+        is_vercel_preview = os.getenv("VERCEL", "").strip() == "1" and app_env != "production" and not database_url
+        if app_env != "development" and not is_vercel_preview:
             raise RuntimeError(
                 "PostgreSQL is unavailable; SQLite fallback is disabled outside APP_ENV=development."
             ) from error
