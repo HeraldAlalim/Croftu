@@ -156,13 +156,13 @@ export default function MarketplaceCard({
         {/* Uniform Aspect-Ratio Image Frame */}
         <div className="marketplace-card-image-wrap">
           <img
-            src={mediaUrl(image) || mediaUrl('/image/services/room-rental.svg')}
+            src={mediaUrl(image) || mediaUrl('/image/services/room-rental.jpg')}
             alt={title}
             className="marketplace-card-img"
             loading="lazy"
             onError={(e) => {
-              const fallback = mediaUrl('/image/services/room-rental.svg');
-              if (!e.currentTarget.src.endsWith('/image/services/room-rental.svg')) {
+              const fallback = mediaUrl('/image/services/room-rental.jpg');
+              if (!e.currentTarget.src.endsWith('/image/services/room-rental.jpg')) {
                 e.currentTarget.src = fallback;
               }
             }}
@@ -260,7 +260,7 @@ export default function MarketplaceCard({
             <div className="comments-dialog-header">
               <div className="comments-item-preview">
                 <img
-                  src={mediaUrl(image) || mediaUrl('/image/services/room-rental.svg')}
+                  src={mediaUrl(image) || mediaUrl('/image/services/room-rental.jpg')}
                   alt={title}
                   className="comments-item-thumb"
                 />
