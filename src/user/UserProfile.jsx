@@ -6,7 +6,7 @@ import TurnstileWidget from '../components/TurnstileWidget';
 import BipolarRating from '../components/BipolarRating';
 import { mediaUrl } from '../utils/formatting';
 import { saveUploadedImage, validateImageFile } from '../utils/imageDb';
-import { accountRequest } from '../utils/accountApi';
+import { API_BASE_URL, accountRequest } from '../utils/accountApi';
 import './UserProfile.css';
 
 const DEFAULT_SAVED_ITEMS = import.meta.env.DEV ? [
@@ -898,7 +898,7 @@ export default function UserProfile({ isOwnerView = false }) {
                     {isOwner && (
                       isShopVerified ? (
                         <span className="detail-role-badge" style={{ backgroundColor: '#ecfdf5', color: '#059669', borderColor: '#a7f3d0' }}>
-                          âœ“ Verified Merchant
+                          ✓ Verified Merchant
                         </span>
                       ) : (
                         <span className="detail-role-badge" style={{ backgroundColor: '#fef3c7', color: '#b45309', borderColor: '#fde68a' }}>
@@ -1017,7 +1017,7 @@ export default function UserProfile({ isOwnerView = false }) {
               <div className="store-qr-printable-box" style={{ padding: '18px', backgroundColor: '#F9F8F3', borderRadius: '12px', border: '1.5px solid #2E3825', display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'center' }}>
                 <div style={{ backgroundColor: '#FFFFFF', padding: '10px', borderRadius: '10px', border: '1px solid #D2DBC9', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <img
-                    src={`/api/qr/${encodeURIComponent(user.shop?.slug || user.username || 'heritagekitchen')}`}
+                    src={`${API_BASE_URL}/api/qr/${encodeURIComponent(user.shop?.slug || user.username || 'heritagekitchen')}`}
                     alt="Shop QR Code"
                     style={{ width: 120, height: 120, objectFit: 'contain' }}
                   />
@@ -1034,7 +1034,7 @@ export default function UserProfile({ isOwnerView = false }) {
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     <a
-                      href={`/api/qr-pdf/${encodeURIComponent(user.shop?.slug || user.username || 'heritagekitchen')}`}
+                      href={`${API_BASE_URL}/api/qr-pdf/${encodeURIComponent(user.shop?.slug || user.username || 'heritagekitchen')}`}
                       download
                       className="profile-cta-btn profile-cta-btn--primary"
                       style={{ backgroundColor: '#2E3825', color: '#FFF7E8', padding: '8px 14px', fontSize: '0.82rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '8px' }}
@@ -1044,7 +1044,7 @@ export default function UserProfile({ isOwnerView = false }) {
                     </a>
                     
                     <a
-                      href={`/api/qr/${encodeURIComponent(user.shop?.slug || user.username || 'heritagekitchen')}`}
+                      href={`${API_BASE_URL}/api/qr/${encodeURIComponent(user.shop?.slug || user.username || 'heritagekitchen')}`}
                       download="shop-qr.png"
                       className="profile-cta-btn"
                       style={{ backgroundColor: '#FFFFFF', color: '#2E3825', border: '1.5px solid #2E3825', padding: '8px 14px', fontSize: '0.82rem', textDecoration: 'none', borderRadius: '8px' }}

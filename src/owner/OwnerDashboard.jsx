@@ -10,7 +10,7 @@ export default function OwnerDashboard() {
   const { orders = [], reservations = [], getStock } = useOperations();
 
   const offerings = useMemo(
-    () => (user?.shop?.offerings || []).filter((item) => item.active !== false),
+    () => (user?.shop?.offerings || []).filter((item) => item && typeof item === 'object' && item.active !== false),
     [user?.shop?.offerings],
   );
 

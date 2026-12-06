@@ -30,7 +30,7 @@ export default function Orders() {
   const shop = user?.role === 'Owner'
     ? user
     : accounts.find((a) => a.role === 'Owner' && a.approvalStatus === 'approved') || user;
-  const items = (shop?.shop?.offerings || []).filter((i) => i.active !== false);
+  const items = (shop?.shop?.offerings || []).filter((i) => i && typeof i === 'object' && i.active !== false);
 
   const [cart, setCart] = useState([]);
   const [selectedSection, setSelectedSection] = useState('All');
