@@ -115,7 +115,7 @@ export default function OwnerShop() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isOcrOpen, setIsOcrOpen] = useState(false);
   const [catalogFilter, setCatalogFilter] = useState('All');
-  const offerings = (user?.shop?.offerings || []).filter((offering) => offering.active !== false);
+  const offerings = (user?.shop?.offerings || []).filter((offering) => offering && typeof offering === 'object' && offering.active !== false);
   const businessCategory = user?.verification?.category || user?.shop?.category || 'Food';
   const canEditShop = true;
   const activeFilterCategory = catalogFilter === 'All' ? businessCategory : catalogFilter;
@@ -268,7 +268,7 @@ export default function OwnerShop() {
                           </div>
                         ) : (
                           <div className="dp-media-placeholder" style={{ aspectRatio: '1/1' }}>
-                            {offering.name.charAt(0).toUpperCase()}
+                            {(offering.name || offering.title || 'Item').charAt(0).toUpperCase()}
                           </div>
                         )}
                       </div>

@@ -377,7 +377,31 @@ def seed_demo_accounts(conn) -> None:
             {
                 "name": "Demo Shop Owner",
                 "username": "demo_owner",
-                "shop": {"name": "Demo Shop", "offerings": ["Food", "Products"]},
+                "shop": {
+                    "name": "Demo Shop",
+                    "offerings": [
+                        {
+                            "id": "demo-item-1",
+                            "name": "Adobo Rice Bowl",
+                            "title": "Adobo Rice Bowl",
+                            "category": "Food",
+                            "subcategory": "Lunch",
+                            "type": "Food",
+                            "price": 180,
+                            "active": True,
+                        },
+                        {
+                            "id": "demo-item-2",
+                            "name": "Handcrafted Tote Bag",
+                            "title": "Handcrafted Tote Bag",
+                            "category": "Product",
+                            "subcategory": "Bags",
+                            "type": "Product",
+                            "price": 350,
+                            "active": True,
+                        },
+                    ],
+                },
             },
         ),
         (
@@ -393,10 +417,18 @@ def seed_demo_accounts(conn) -> None:
 
     for username, email, password, display_name, role, approval_status, account_data in demo_accounts:
         existing = conn.execute(
-            "SELECT id FROM app_users WHERE lower(username) = lower(%s) OR lower(email) = lower(%s)",
+            "SELECT id, account_data FROM app_users WHERE lower(username) = lower(%s) OR lower(email) = lower(%s)",
             (username, email),
         ).fetchone()
         if existing:
+            if username == "demo_owner":
+                existing_data = existing[1] if isinstance(existing, tuple) else existing.get("account_data")
+                existing_offerings = (existing_data or {}).get("shop", {}).get("offerings") if isinstance(existing_data, dict) else None
+                if isinstance(existing_offerings, list) and any(not isinstance(o, dict) for o in existing_offerings):
+                    conn.execute(
+                        "UPDATE app_users SET account_data = %s WHERE id = %s",
+                        (Jsonb(account_data), existing[0] if isinstance(existing, tuple) else existing["id"]),
+                    )
             continue
         user_id = uuid.uuid4()
         pwd_hash = hash_password(password)

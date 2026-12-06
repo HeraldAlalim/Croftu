@@ -8,7 +8,7 @@ import '../components/DashboardShell.css';
 export default function POSCustomer() {
   const { user } = useAuth();
   const { placeOrder } = useOperations();
-  const items = (user?.shop?.offerings || []).filter((i) => i.active !== false);
+  const items = (user?.shop?.offerings || []).filter((i) => i && typeof i === 'object' && i.active !== false);
   const [cart, setCart] = useState([]);
   const [category, setCategory] = useState('All');
   const [discount, setDiscount] = useState(null);
@@ -72,16 +72,19 @@ export default function POSCustomer() {
             ))}
           </div>
           <div className="dp-pos-item-grid">
-            {visibleItems.map((item) => (
-              <button className="dp-pos-item-card" type="button" onClick={() => addItem(item)} key={item.id}>
-                <span className="dp-pos-item-thumb">
-                  {item.image ? <img src={mediaUrl(item.image)} alt="" /> : item.name.charAt(0).toUpperCase()}
-                </span>
-                <strong>{item.name}</strong>
-                <small>{item.subcategory || item.category || item.type}</small>
-                <b>{formatCurrency(item.price)}</b>
-              </button>
-            ))}
+            {visibleItems.map((item) => {
+              const itemName = item.name || item.title || 'Item';
+              return (
+                <button className="dp-pos-item-card" type="button" onClick={() => addItem(item)} key={item.id || itemName}>
+                  <span className="dp-pos-item-thumb">
+                    {item.image ? <img src={mediaUrl(item.image)} alt="" /> : itemName.charAt(0).toUpperCase()}
+                  </span>
+                  <strong>{itemName}</strong>
+                  <small>{item.subcategory || item.category || item.type}</small>
+                  <b>{formatCurrency(item.price)}</b>
+                </button>
+              );
+            })}
             {!visibleItems.length && <p className="dp-muted">No active listings available.</p>}
           </div>
         </section>

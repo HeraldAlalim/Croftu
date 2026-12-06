@@ -13,7 +13,7 @@ export default function ReservationPOS() {
   const { user, accounts = [] } = useAuth();
   const { orders = [], reservations = [], createReservation, updateReservation, placeOrder, updateOrder } = useOperations();
   const shop = user?.role === 'Owner' ? user : accounts.find((a) => a.role === 'Owner' && a.approvalStatus === 'approved') || user;
-  const items = (shop?.shop?.offerings || []).filter((i) => i.active !== false);
+  const items = (shop?.shop?.offerings || []).filter((i) => i && typeof i === 'object' && i.active !== false);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [time, setTime] = useState('12:00 PM');
   const [contactName, setContactName] = useState('');
@@ -79,16 +79,19 @@ export default function ReservationPOS() {
             ))}
           </div>
           <div className="dp-pos-item-grid">
-            {visibleItems.map((item) => (
-              <button className="dp-pos-item-card" type="button" onClick={() => addItem(item)} key={item.id}>
-                <span className="dp-pos-item-thumb">
-                  {item.image ? <img src={mediaUrl(item.image)} alt={item.name} /> : item.name.charAt(0).toUpperCase()}
-                </span>
-                <strong>{item.name}</strong>
-                <small>{item.subcategory || item.category || item.type}</small>
-                <b>{formatCurrency(item.price)}</b>
-              </button>
-            ))}
+            {visibleItems.map((item) => {
+              const itemName = item.name || item.title || 'Item';
+              return (
+                <button className="dp-pos-item-card" type="button" onClick={() => addItem(item)} key={item.id || itemName}>
+                  <span className="dp-pos-item-thumb">
+                    {item.image ? <img src={mediaUrl(item.image)} alt={itemName} /> : itemName.charAt(0).toUpperCase()}
+                  </span>
+                  <strong>{itemName}</strong>
+                  <small>{item.subcategory || item.category || item.type}</small>
+                  <b>{formatCurrency(item.price)}</b>
+                </button>
+              );
+            })}
             {!visibleItems.length && <p className="dp-muted">No active listings available.</p>}
           </div>
         </section>
