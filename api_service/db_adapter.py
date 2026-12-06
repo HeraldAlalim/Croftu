@@ -347,6 +347,75 @@ def get_resilient_db_connection():
         return SQLiteConnectionWrapper(conn)
 
 
+def seed_demo_accounts(conn) -> None:
+    """Seed demo accounts idempotently when SEED_DEMO_ACCOUNTS=true."""
+    if os.getenv("SEED_DEMO_ACCOUNTS", "").strip().lower() != "true":
+        return
+
+    if __package__:
+        from api_service.auth_core import hash_password
+    else:
+        from auth_core import hash_password
+
+    demo_accounts = [
+        (
+            "demo_user",
+            "demo_user@local.tastyteasy",
+            "UserPass!2026",
+            "Demo User",
+            "User",
+            "approved",
+            {"name": "Demo User", "username": "demo_user"},
+        ),
+        (
+            "demo_owner",
+            "demo_owner@local.tastyteasy",
+            "OwnerPass!2026",
+            "Demo Shop Owner",
+            "Owner",
+            "approved",
+            {
+                "name": "Demo Shop Owner",
+                "username": "demo_owner",
+                "shop": {"name": "Demo Shop", "offerings": ["Food", "Products"]},
+            },
+        ),
+        (
+            "demo_dev",
+            "demo_dev@local.tastyteasy",
+            "DevPass!2026",
+            "Demo Moderator",
+            "Dev",
+            "approved",
+            {"name": "Demo Moderator", "username": "demo_dev"},
+        ),
+    ]
+
+    for username, email, password, display_name, role, approval_status, account_data in demo_accounts:
+        existing = conn.execute(
+            "SELECT id FROM app_users WHERE lower(username) = lower(%s) OR lower(email) = lower(%s)",
+            (username, email),
+        ).fetchone()
+        if existing:
+            continue
+        user_id = uuid.uuid4()
+        pwd_hash = hash_password(password)
+        conn.execute(
+            """INSERT INTO app_users
+                   (id, username, email, password_hash, display_name, role, approval_status, account_data, is_verified)
+               VALUES (%s, %s, %s, %s, %s, %s::user_role, %s::account_approval_status, %s, true)""",
+            (user_id, username, email, pwd_hash, display_name, role, approval_status, Jsonb(account_data)),
+        )
+        if role == "Owner":
+            conn.execute(
+                """INSERT INTO shops (id, owner_id, name, share_slug)
+                   VALUES (%s, %s, %s, %s)
+                   ON CONFLICT (owner_id) DO NOTHING""",
+                (uuid.uuid4(), user_id, "Demo Shop", username),
+            )
+    logger.info("Demo accounts checked/seeded.")
+
+
 def init_postgres_schema() -> None:
     """Idempotently initialize PostgreSQL tables and migrations when DATABASE_URL is configured."""
     database_url = os.getenv("DATABASE_URL", "").strip()
@@ -363,4 +432,5 @@ def init_postgres_schema() -> None:
         for sql_file in sql_files:
             if sql_file.is_file():
                 conn.execute(sql_file.read_text(encoding="utf-8"))
+        seed_demo_accounts(conn)
     logger.info("PostgreSQL schema initialized.")
