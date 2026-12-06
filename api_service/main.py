@@ -226,6 +226,17 @@ app.add_middleware(
     allow_headers=['Content-Type', 'X-Requested-With'],
 )
 app.add_middleware(RequestBodySizeLimitMiddleware)
+
+
+@app.middleware('http')
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'DENY')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    if request.url.path.startswith('/api/'):
+        response.headers.setdefault('Cache-Control', 'no-store')
+    return response
 windows: dict[str, list[float]] = defaultdict(list)
 redis_client = redis.from_url(os.environ['REDIS_URL'], decode_responses=True) if redis and os.getenv('REDIS_URL') else None
 

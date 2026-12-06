@@ -58,14 +58,6 @@ const USER_FRONTEND_PATHS = [
   '/chat',
   '/track',
   '/transaction',
-  '/order-monitoring',
-  '/pos-customer',
-  '/reservation',
-  '/orders',
-  '/pos-staff',
-  '/pos-reservation',
-  '/calendar',
-  '/analytics',
 ];
 
 function isUserFrontendPath(pathname) {
@@ -249,12 +241,12 @@ function AppShell() {
           <Route path="/profile"      element={<UserProfile />} />
           <Route path="/user/profile" element={<UserProfile />} />
           <Route path="/connect" element={<Connect />} />
-          <Route path="/chat" element={<ChatHub />} />
-          <Route path="/track" element={<TransactionTracker />} />
-          <Route path="/transaction" element={<TransactionTracker />} />
-          <Route path="/order-monitoring" element={<OrderMonitoring />} />
-          <Route path="/pos-customer" element={<POSCustomer />} />
-          <Route path="/reservation" element={<POSCustomer />} />
+          <Route path="/chat" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><ChatHub /></RoleRoute>} />
+          <Route path="/track" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><TransactionTracker /></RoleRoute>} />
+          <Route path="/transaction" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><TransactionTracker /></RoleRoute>} />
+          <Route path="/order-monitoring" element={<RoleRoute roles={['Owner', 'Dev']}><OrderMonitoring /></RoleRoute>} />
+          <Route path="/pos-customer" element={<RoleRoute roles={['Owner', 'Dev']}><POSCustomer /></RoleRoute>} />
+          <Route path="/reservation" element={<RoleRoute roles={['Owner', 'Dev']}><POSCustomer /></RoleRoute>} />
           <Route path="/orders" element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
           <Route path="/pos-staff" element={<RoleRoute roles={['Owner', 'Dev']}><Orders /></RoleRoute>} />
           <Route path="/pos-reservation" element={<RoleRoute roles={['Owner', 'Dev']}><ReservationPOS /></RoleRoute>} />
@@ -265,6 +257,7 @@ function AppShell() {
           <Route path="/signup"       element={<Auth initialMode="signup" />} />
           <Route path="/settings"     element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
           <Route path="/owner/settings" element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </ErrorBoundary>
     </UserFrontendLayout>
@@ -274,9 +267,9 @@ function AppShell() {
         <Routes>
           <Route path="/user" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><UserHub /></RoleRoute>} />
           <Route path="/connect" element={<Connect />} />
-          <Route path="/chat" element={<ChatHub />} />
-          <Route path="/track" element={<PilotFeatureUnavailable feature="Order tracking" />} />
-          <Route path="/transaction" element={<PilotFeatureUnavailable feature="Order tracking" />} />
+          <Route path="/chat" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><ChatHub /></RoleRoute>} />
+          <Route path="/track" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><PilotFeatureUnavailable feature="Order tracking" /></RoleRoute>} />
+          <Route path="/transaction" element={<RoleRoute roles={['User', 'Owner', 'Dev']}><PilotFeatureUnavailable feature="Order tracking" /></RoleRoute>} />
           <Route path="/shop/:shopEmail" element={<ShopPage />} />
           <Route path="/settings" element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
           <Route path="/owner/settings" element={<RoleRoute roles={['Owner']}><OwnerSettings /></RoleRoute>} />
