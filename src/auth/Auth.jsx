@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
+import TurnstileWidget from '../components/TurnstileWidget';
 import './Auth.css';
 
 export default function Auth({ initialMode = 'login' }) {
@@ -19,6 +20,8 @@ export default function Auth({ initialMode = 'login' }) {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [showOwnerTutorial, setShowOwnerTutorial] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -41,6 +44,11 @@ export default function Auth({ initialMode = 'login' }) {
       return;
     }
 
+    if (import.meta.env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError('Please complete the Cloudflare bot check before continuing.');
+      return;
+    }
+
     setLoading(true);
     try {
       const account = mode === 'signup'
@@ -49,8 +57,9 @@ export default function Auth({ initialMode = 'login' }) {
           password,
           name: shopName.trim(),
           requestedRole: asOwner ? 'Owner' : 'User',
+          turnstileToken,
         })
-        : await signIn(cleanUsername, password);
+        : await signIn(cleanUsername, password, turnstileToken);
       setSuccessMsg(account.approvalStatus === 'approved'
         ? 'Welcome back!'
         : 'Signed in. Your account is awaiting moderator review.');
@@ -72,6 +81,8 @@ export default function Auth({ initialMode = 'login' }) {
       }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
     } finally {
       setLoading(false);
       setPassword('');
@@ -175,6 +186,12 @@ export default function Auth({ initialMode = 'login' }) {
                   </label>
                 )}
 
+                <TurnstileWidget
+                  action={mode === 'signup' ? 'signup' : 'login'}
+                  resetKey={turnstileResetKey}
+                  onTokenChange={setTurnstileToken}
+                />
+
                 <button id="auth-submit-btn" type="submit" className="auth-submit-btn" disabled={loading}>
                   {loading
                     ? (mode === 'signup' ? 'Creating account...' : 'Signing in...')
@@ -184,7 +201,12 @@ export default function Auth({ initialMode = 'login' }) {
                 <button
                   type="button"
                   className="auth-link-text-btn"
-                  onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setError(''); }}
+                  onClick={() => {
+                    setMode(mode === 'signup' ? 'login' : 'signup');
+                    setError('');
+                    setTurnstileToken('');
+                    setTurnstileResetKey((k) => k + 1);
+                  }}
                   disabled={loading}
                 >
                   {mode === 'signup' ? 'Already registered? Sign in' : "Don't have an account? Create one"}

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import TopNav from '../components/TopNav';
+import TurnstileWidget from '../components/TurnstileWidget';
 import BipolarRating from '../components/BipolarRating';
 import { mediaUrl } from '../utils/formatting';
 import { saveUploadedImage, validateImageFile } from '../utils/imageDb';
@@ -83,6 +84,8 @@ export default function UserProfile({ isOwnerView = false }) {
   const [signupPassword, setSignupPassword] = useState('');
   const [signupName, setSignupName] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [registerAsOwner, setRegisterAsOwner] = useState(false);
 
   // Details editing states
@@ -518,11 +521,17 @@ export default function UserProfile({ isOwnerView = false }) {
     e.preventDefault();
     setAuthError('');
     setAuthSuccess('');
+    if (import.meta.env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      setAuthError('Please complete the Cloudflare bot check before continuing.');
+      return;
+    }
     setAuthLoading(true);
     try {
-      await signIn(loginUsername.trim(), loginPassword);
+      await signIn(loginUsername.trim(), loginPassword, turnstileToken);
     } catch (error) {
       setAuthError(error.message || 'Unable to sign in. Please try again.');
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
     } finally {
       setAuthLoading(false);
       setLoginPassword('');
@@ -543,6 +552,10 @@ export default function UserProfile({ isOwnerView = false }) {
       setAuthError('Password must be at least 8 characters.');
       return;
     }
+    if (import.meta.env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
+      setAuthError('Please complete the Cloudflare bot check before continuing.');
+      return;
+    }
 
     setAuthLoading(true);
     try {
@@ -551,9 +564,12 @@ export default function UserProfile({ isOwnerView = false }) {
         password: signupPassword,
         name: signupName.trim(),
         requestedRole: registerAsOwner ? 'Owner' : 'User',
+        turnstileToken,
       });
     } catch (error) {
       setAuthError(error.message || 'Unable to create your account. Please try again.');
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
     } finally {
       setAuthLoading(false);
       setSignupPassword('');
@@ -646,6 +662,12 @@ export default function UserProfile({ isOwnerView = false }) {
                   />
                 </label>
 
+                <TurnstileWidget
+                  action="login"
+                  resetKey={turnstileResetKey}
+                  onTokenChange={setTurnstileToken}
+                />
+
                 <button type="submit" className="profile-auth-submit-btn" disabled={authLoading}>
                   {authLoading ? 'Signing in...' : 'Sign In'}
                 </button>
@@ -655,7 +677,12 @@ export default function UserProfile({ isOwnerView = false }) {
                   <button
                     type="button"
                     className="profile-text-link"
-                    onClick={() => { setAuthMode('signup'); setAuthError(''); }}
+                    onClick={() => {
+                      setAuthMode('signup');
+                      setAuthError('');
+                      setTurnstileToken('');
+                      setTurnstileResetKey((k) => k + 1);
+                    }}
                   >
                     Create account
                   </button>
@@ -724,6 +751,12 @@ export default function UserProfile({ isOwnerView = false }) {
                   )}
                 </div>
 
+                <TurnstileWidget
+                  action="signup"
+                  resetKey={turnstileResetKey}
+                  onTokenChange={setTurnstileToken}
+                />
+
                 <button type="submit" className="profile-auth-submit-btn" disabled={authLoading}>
                   {authLoading ? 'Creating account...' : 'Create Account'}
                 </button>
@@ -733,7 +766,12 @@ export default function UserProfile({ isOwnerView = false }) {
                   <button
                     type="button"
                     className="profile-text-link"
-                    onClick={() => { setAuthMode('login'); setAuthError(''); }}
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthError('');
+                      setTurnstileToken('');
+                      setTurnstileResetKey((k) => k + 1);
+                    }}
                   >
                     Sign in here
                   </button>

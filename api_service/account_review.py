@@ -1,7 +1,11 @@
+import json
 import logging
 import os
 import re
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from typing import Literal
@@ -91,6 +95,7 @@ class RegisterPayload(BaseModel):
     name: str = Field(default="", max_length=160)
     email: str | None = Field(default=None, max_length=160)
     requested_role: Literal["User", "Owner"] = "User"
+    turnstileToken: str | None = Field(default=None, max_length=2048)
 
 
 class LoginPayload(BaseModel):
@@ -99,6 +104,7 @@ class LoginPayload(BaseModel):
     username: str = Field(min_length=1, max_length=80)
     password: str = Field(min_length=1, max_length=128)
     totp_code: str | None = Field(default=None, max_length=12)
+    turnstileToken: str | None = Field(default=None, max_length=2048)
 
 
 class ChangePasswordPayload(BaseModel):
@@ -335,10 +341,66 @@ def _normalise_username(raw: str) -> str:
     return username
 
 
+def _verify_turnstile_token(token: str | None, expected_action: str, request: Request) -> None:
+    secret = os.getenv("TURNSTILE_SECRET", "").strip()
+    if not secret:
+        return
+    clean_token = (token or "").strip()
+    if not clean_token or len(clean_token) > 2048:
+        raise HTTPException(
+            status_code=403,
+            detail="Bot verification failed. Please complete the Cloudflare check and try again.",
+        )
+
+    client_ip = (
+        request.headers.get("cf-connecting-ip")
+        or (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        or (request.client.host if request.client else "")
+    )
+    form = {"secret": secret, "response": clean_token}
+    if client_ip:
+        form["remoteip"] = client_ip
+
+    req = urllib.request.Request(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        data=urllib.parse.urlencode(form).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status != 200:
+                raise ValueError(f"siteverify {resp.status}")
+            result = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, ValueError, json.JSONDecodeError) as error:
+        logger.warning("Turnstile siteverify request failed.", exc_info=error)
+        raise HTTPException(
+            status_code=403,
+            detail="Bot verification failed. Please complete the Cloudflare check and try again.",
+        ) from error
+
+    expected_hostnames = {
+        h.strip().lower()
+        for h in os.getenv("TURNSTILE_HOSTNAMES", "").split(",")
+        if h.strip()
+    }
+    hostname = str(result.get("hostname") or "").strip().lower()
+    if (
+        result.get("success") is not True
+        or result.get("action") != expected_action
+        or (expected_hostnames and hostname not in expected_hostnames)
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Bot verification failed. Please complete the Cloudflare check and try again.",
+        )
+
+
 # ─── CORE AUTHENTICATION ENDPOINTS (Self-Hosted) ────────────────────────────
 
 @router.post("/auth/register")
-def register(payload: RegisterPayload, response: Response):
+def register(payload: RegisterPayload, request: Request, response: Response):
+    _verify_turnstile_token(payload.turnstileToken, "signup", request)
     username = _normalise_username(payload.username)
 
     prob = password_problem(payload.password, username)
@@ -400,7 +462,8 @@ def register(payload: RegisterPayload, response: Response):
 
 
 @router.post("/auth/login")
-def login(payload: LoginPayload, response: Response):
+def login(payload: LoginPayload, request: Request, response: Response):
+    _verify_turnstile_token(payload.turnstileToken, "login", request)
     identifier = payload.username.strip()
 
     # Per-ACCOUNT exponential back-off (independent of the caller's IP, so a botnet cannot

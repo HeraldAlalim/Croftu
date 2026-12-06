@@ -87,18 +87,28 @@ export function AuthProvider({ children }) {
     return newUser;
   }, [commit]);
 
-  const signIn = useCallback(async (username, password) => {
+  const signIn = useCallback(async (username, password, turnstileToken = '') => {
     const account = await publicAccountRequest('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({
+        username,
+        password,
+        ...(turnstileToken ? { turnstileToken } : {}),
+      }),
     });
     return applyAccount(account);
   }, [applyAccount]);
 
-  const signUp = useCallback(async ({ username, password, name = '', requestedRole = 'User' }) => {
+  const signUp = useCallback(async ({ username, password, name = '', requestedRole = 'User', turnstileToken = '' }) => {
     const account = await publicAccountRequest('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ username, password, name, requested_role: requestedRole }),
+      body: JSON.stringify({
+        username,
+        password,
+        name,
+        requested_role: requestedRole,
+        ...(turnstileToken ? { turnstileToken } : {}),
+      }),
     });
     return applyAccount(account);
   }, [applyAccount]);
