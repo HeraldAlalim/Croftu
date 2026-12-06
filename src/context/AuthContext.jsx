@@ -76,7 +76,7 @@ export function AuthProvider({ children }) {
       const remoteAccounts = newUser.role === 'Dev'
         ? await accountRequest('/api/moderation/accounts')
         : await publicAccountRequest('/api/accounts/public');
-      const refreshedAccounts = remoteAccounts.map(normalizeAccount);
+      const refreshedAccounts = (Array.isArray(remoteAccounts) ? remoteAccounts : []).filter(Boolean).map(normalizeAccount);
       setAccounts([
         ...refreshedAccounts.filter((account) => account.email.toLowerCase() !== newUser.email.toLowerCase()),
         newUser,
@@ -126,7 +126,7 @@ export function AuthProvider({ children }) {
     const remoteAccounts = user?.role === 'Dev'
       ? await accountRequest('/api/moderation/accounts')
       : await publicAccountRequest('/api/accounts/public');
-    const normalized = remoteAccounts.map(normalizeAccount);
+    const normalized = (Array.isArray(remoteAccounts) ? remoteAccounts : []).filter(Boolean).map(normalizeAccount);
     setAccounts(user?.role === 'Dev'
       ? normalized
       : [
@@ -339,7 +339,7 @@ export function AuthProvider({ children }) {
     }
     setUser(null);
     setAccounts((currentAccounts) => currentAccounts.filter((account) => (
-      account.role === 'Owner' && account.approvalStatus === 'approved' && !account.deletedAt
+      account && account.role === 'Owner' && account.approvalStatus === 'approved' && !account.deletedAt
     )));
     setAccountReady(true);
     void publicAccountRequest('/api/auth/logout', { method: 'POST' }).catch((error) => {
@@ -351,12 +351,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
     accountRequest('/api/auth/me').then((account) => {
-      if (!cancelled) void applyAccount(account);
+      if (!cancelled && account && typeof account === 'object') void applyAccount(account);
     }).catch(() => {
       if (cancelled) return;
       setUser(null);
       setAccounts((currentAccounts) => currentAccounts.filter((account) => (
-        account.role === 'Owner' && account.approvalStatus === 'approved' && !account.deletedAt
+        account && account.role === 'Owner' && account.approvalStatus === 'approved' && !account.deletedAt
       )));
       setAccountReady(true);
     });
@@ -380,7 +380,7 @@ export function AuthProvider({ children }) {
       return;
     }
     void publicAccountRequest('/api/accounts/public').then((remoteAccounts) => {
-      const publicOwners = remoteAccounts.map(normalizeAccount);
+      const publicOwners = (Array.isArray(remoteAccounts) ? remoteAccounts : []).filter(Boolean).map(normalizeAccount);
       setAccounts((currentAccounts) => userRef.current?.role === 'Dev'
         ? currentAccounts
         : [
@@ -395,8 +395,8 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user,
-      accounts: accounts.filter((account) => !account.deletedAt),
-      trashAccounts: accounts.filter((account) => account.deletedAt),
+      accounts: accounts.filter((account) => account && !account.deletedAt),
+      trashAccounts: accounts.filter((account) => account && account.deletedAt),
       accountReady,
       accountSyncError,
       signIn,

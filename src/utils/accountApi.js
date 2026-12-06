@@ -14,10 +14,14 @@ async function sendRequest(path, options = {}) {
 
   let result = null;
   if (response.status !== 204) {
+    const contentType = response.headers.get('content-type') || '';
     try {
       result = await response.json();
     } catch {
       result = null;
+    }
+    if (response.ok && result === null && !contentType.includes('application/json')) {
+      throw new Error('The account service is unavailable. Please try again later.');
     }
   }
   if (!response.ok) {
