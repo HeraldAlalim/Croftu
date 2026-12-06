@@ -278,6 +278,12 @@ if IS_PRODUCTION:
             logger.critical('Redis is unavailable; refusing to start production API.', exc_info=error)
             raise RuntimeError('Redis is required for production rate limiting and must be reachable.') from error
 
+        if __package__:
+            from api_service.db_adapter import init_postgres_schema
+        else:
+            from db_adapter import init_postgres_schema
+        init_postgres_schema()
+
 
 def allow_request(key: str, limit: int) -> bool:
     if redis_client:

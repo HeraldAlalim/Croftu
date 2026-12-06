@@ -345,3 +345,22 @@ def get_resilient_db_connection():
         init_sqlite_db(SQLITE_PATH)
         conn = sqlite3.connect(str(SQLITE_PATH), timeout=10)
         return SQLiteConnectionWrapper(conn)
+
+
+def init_postgres_schema() -> None:
+    """Idempotently initialize PostgreSQL tables and migrations when DATABASE_URL is configured."""
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if not database_url:
+        return
+    import psycopg
+
+    db_dir = Path(__file__).resolve().parent.parent / "database"
+    sql_files = [
+        db_dir / "schema.sql",
+        db_dir / "migrations" / "004_community_moderation_and_access_logs.sql",
+    ]
+    with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
+        for sql_file in sql_files:
+            if sql_file.is_file():
+                conn.execute(sql_file.read_text(encoding="utf-8"))
+    logger.info("PostgreSQL schema initialized.")
