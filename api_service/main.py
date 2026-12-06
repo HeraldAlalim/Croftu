@@ -202,11 +202,17 @@ if IS_PRODUCTION:
     if redis is None:
         raise RuntimeError('The Redis dependency is required in production.')
     redis_url = urlsplit(os.environ['REDIS_URL'])
-    if not redis_url.password and not redis_url.username:
-        raise RuntimeError('REDIS_URL must use Redis authentication in production.')
-    redis_password = redis_url.password or ''
-    if len(redis_password) < 32 or 'replace_with' in redis_password.casefold():
-        raise RuntimeError('REDIS_PASSWORD must be a generated secret of at least 32 characters.')
+    is_render_private_redis = (
+        os.getenv('RENDER', '').strip().lower() == 'true'
+        and redis_url.scheme == 'redis'
+        and (redis_url.hostname or '').startswith('red-')
+    )
+    if not is_render_private_redis:
+        if not redis_url.password and not redis_url.username:
+            raise RuntimeError('REDIS_URL must use Redis authentication in production.')
+        redis_password = redis_url.password or ''
+        if len(redis_password) < 32 or 'replace_with' in redis_password.casefold():
+            raise RuntimeError('REDIS_PASSWORD must be a generated secret of at least 32 characters.')
     postgres_url_password = urlsplit(os.getenv('DATABASE_URL', '')).password or ''
     postgres_password = os.getenv('PGPASSWORD') or os.getenv('POSTGRES_PASSWORD') or postgres_url_password
     if len(postgres_password) < 32 or 'replace_with' in postgres_password.casefold():
